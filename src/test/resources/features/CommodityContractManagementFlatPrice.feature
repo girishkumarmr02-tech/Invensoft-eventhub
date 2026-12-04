@@ -81,7 +81,7 @@ Feature: Commodity contract management
     #When user fills sustainability details for test case "<TestCaseId>"
     Then Verify step number "2" section "Product Details" displays the green completed icon
 
-    #### ── Delivery Terms ───────────────────────────────────────────────Missed validation need to add
+    #### ── Delivery Terms ───────────────────────────────────────────────Missed validation need to add test4
 
     When the user selects Incoterms "EXW,CIP,CPT,DAF,DDP,DDU,FCA" one by one and verifies "Place" is mandatory
 
