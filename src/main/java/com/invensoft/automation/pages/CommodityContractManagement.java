@@ -54,8 +54,9 @@ public class CommodityContractManagement extends BasePage {
 
       public boolean sectionVisible(String name){
           Locator header = page.locator("span.form-header:has-text('Basic Details')");
-          header.evaluate("element => element.style.border = '3px solid red'");
+          header.evaluate("element => element.style.border = '3px solid yellow'");
           return true;
+          //checking ci/cd
    }
 
     public void verifyRequiredMarkers(List<String> labels) {
@@ -348,9 +349,7 @@ public class CommodityContractManagement extends BasePage {
         Locator addProductButton = page.getByRole(
                 AriaRole.BUTTON,
                 new Page.GetByRoleOptions()
-                        .setName("Add Product")
-                        .setExact(true)
-        );
+                        .setName("Add Product"));
         addProductButton.click();
     }
 

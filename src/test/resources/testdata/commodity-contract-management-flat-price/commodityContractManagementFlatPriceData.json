@@ -50,6 +50,51 @@
           "valueAddition": "Carbon Compliance",
           "valueAdditionPremium": "3"
         }
+      },
+      {
+        "product": "AP RAW",
+        "units": "200",
+        "packing": "50 Kg Jute Bags",
+        "qty": "3434",
+        "uom": "",
+        "noOfLots": "1000",
+        "price": "1220",
+        "targetType": "Arrival",
+        "targetDateRange": "today - today+1",
+        "tradeMonth": "Sep-2027",
+        "positionMonth": "Oct-2029",
+        "quality": "quality test",
+        "certificationPremium": "UTZ",
+        "sustainability": {
+          "certification": "4C",
+          "certificationPremium": "1",
+          "regulation": "EUDR1",
+          "regulationPremium": "2",
+          "valueAddition": "Carbon Compliance",
+          "valueAdditionPremium": "3"
+        }
+      },{
+        "product": "AC RAW",
+        "units": "200",
+        "packing": "50 Kg Jute Bags",
+        "qty": "3434",
+        "uom": "",
+        "noOfLots": "1000",
+        "price": "1220",
+        "targetType": "Arrival",
+        "targetDateRange": "today - today+1",
+        "tradeMonth": "Sep-2027",
+        "positionMonth": "Oct-2029",
+        "quality": "quality test",
+        "certificationPremium": "UTZ",
+        "sustainability": {
+          "certification": "4C",
+          "certificationPremium": "1",
+          "regulation": "EUDR1",
+          "regulationPremium": "2",
+          "valueAddition": "Carbon Compliance",
+          "valueAdditionPremium": "3"
+        }
       }
     ],
     "commissionTypeSwitch": [

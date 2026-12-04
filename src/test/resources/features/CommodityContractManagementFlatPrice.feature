@@ -26,7 +26,7 @@ Feature: Commodity contract management
     And verifies that the "Delivery Terms" section is displayed
     And verifies that the "Remarks and Instructions" section is displayed
 
-    #### ── Mandatory Field Validation ──────────────────────────────────
+    #### ── Mandatory Field Validation ──────────────────────────────────ci
 
     And click on "Mandatory Only" radio button
     Then verify the mandatory validation indicator is displayed for fields "Contract No.,Class,Pricing,Billing Location,Shipping Location,Trader,Counterparty,Shipper,Invoice Currency,Price Currency / UOM,Tax Structure,Season,Product,Units,Packing,Qty.,UOM,Price,Target Date Range,Position Month,INCO Terms,Arbitration,Weight Terms"
@@ -108,19 +108,22 @@ Feature: Commodity contract management
     #### ── Commission Details ──────────────────────────────────────────
 
     Given user fills multiple commission details for test case "<TestCaseId>"
+    And verifies that the "Commission Details" section is displayed
     ##Then verify the commission details are saved for test case "<TestCaseId>"
     Then Verify step number "4" section "Commission Details" displays the green completed icon
 
     #### ── Documents ───────────────────────────────────────────────────
 
     When user click on "Add Documents " page button
+    And verifies that the "Add Documents " section is displayed
     When user selects "@documents.documentSet" from the "Document Set" dropdown in the "Documents" section
     When the user selects the checkboxes listed in test data "documents.select" under "Document Set"
     When the user deselects the checkboxes listed in test data "documents.deselect" under "Document Set"
 
     #### ── Supplementary Terms ────────────────────────────────────────4─
 
-   When user click on "Supplementary Terms" page button
+    When user click on "Supplementary Terms" page button
+    And verifies that the "Supplementary Terms" section is displayed
     When user enters "@supplementaryTerms.supplementaryTerms1" in "Supplementary Term 1" long text area field in the "Supplementary Terms" section
     When user enters "@supplementaryTerms.supplementaryTerms2" in "Supplementary Term 2" long text area field in the "Supplementary Terms" section
     When user enters "@supplementaryTerms.supplementaryTerms3" in "Supplementary Term 3" long text area field in the "Supplementary Terms" section
