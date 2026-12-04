@@ -20,6 +20,7 @@ public record CommodityContractTestData(
         Map<String, String> remarks,
         Map<String, String> contract,
         Map<String, String> modify,
+        Map<String, Object> commissionTypeSwitch,
         List<ProductDetail> productDetails,
         List<CommissionDetail> commissionDetails,
         Map<String, String> commissionDetailsValidation) implements TestData {
@@ -53,6 +54,7 @@ public record CommodityContractTestData(
             case "remarks" -> remarks;
             case "contract" -> contract;
             case "modify" -> modify;
+            case "commissionTypeSwitch" -> commissionTypeSwitchValues();
             case "commissionDetailsValidation" -> commissionDetailsValidation;
             case "productDetails" -> firstProductValues();
             case "commissionDetails" -> firstCommissionValues();
@@ -94,6 +96,19 @@ public record CommodityContractTestData(
         values.put("type", commission.type());
         values.put("value", commission.value());
         values.put("valueUnit", commission.valueUnit());
+        return values;
+    }
+
+    private Map<String, String> commissionTypeSwitchValues() {
+        if (commissionTypeSwitch == null || commissionTypeSwitch.isEmpty()) return Map.of();
+        Map<String, String> values = new java.util.LinkedHashMap<>();
+        commissionTypeSwitch.forEach((k, v) -> {
+            if (v instanceof Map<?, ?> map) {
+                map.forEach((mk, mv) -> values.put(k + "." + mk, String.valueOf(mv)));
+            } else {
+                values.put(k, String.valueOf(v));
+            }
+        });
         return values;
     }
 

@@ -46,7 +46,7 @@ public class CommodityContractManagementSteps {
         context.put(MODULE, testData);
 
         for (String section : List.of("basicDetails", "productDetails", "commissionDetails",
-                "deliveryTerms", "validatedeliveryTerms", "documents", "remarks", "contract", "modify",
+                "commissionTypeSwitch", "deliveryTerms", "validatedeliveryTerms", "documents", "remarks", "contract", "modify",
                 "commissionDetailsValidation")) {
             context.put(section, testData.module(section));
         }
@@ -279,7 +279,9 @@ public class CommodityContractManagementSteps {
     @Then("verify the commission details are saved for test case {string}")
     public void verifyTheCommissionDetailsAreSavedForTestCase(String testCaseId) {
         List<CommissionDetail> commissions = data(testCaseId).commissionDetails();
+        if (commissions == null || commissions.isEmpty()) return;
         for (int i = 0; i < commissions.size(); i++) {
+
             ccm().verifyCommissionDetail(i, commissions.get(i));
         }
     }

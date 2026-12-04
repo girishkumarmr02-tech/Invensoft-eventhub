@@ -46,6 +46,8 @@ public class TestDataRepositoryTest {
         CommodityContractTestData data = cases.get("TC_CCM_001");
         assertEquals(data.testCaseId(), "TC_CCM_001");
         assertEquals(data.module("basicDetails").token("pricing"), "FLAT PRICE");
+        assertEquals(data.commissionTypeSwitch().get("refNo"), "12");
+        assertEquals(data.module("commissionTypeSwitch").token("flatAmount.value"), "12");
     }
 
     @Test
