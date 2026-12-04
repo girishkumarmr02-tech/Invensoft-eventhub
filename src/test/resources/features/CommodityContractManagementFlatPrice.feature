@@ -132,7 +132,7 @@ Feature: Commodity contract management
     When user enters "@supplementaryTerms.supplementaryTerms9" in "Supplementary Term 9" long text area field in the "Supplementary Terms" section
     When user enters "@supplementaryTerms.supplementaryTerms10" in "Supplementary Term 10" long text area field in the "Supplementary Terms" section
 
-    #### ── Remarks and Instructions ──────────────────────────────────────
+    #### ── Remarks and Instructions ──────────────────────────────────────9
 
     When user enters "@remarks.remarks" in "Remarks" long text area field in the "Remarks and Instructions" section
     When user enters "@remarks.instructions" in "Instructions" long text area field in the "Remarks and Instructions" section
