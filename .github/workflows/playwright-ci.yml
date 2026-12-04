@@ -1,0 +1,53 @@
+name: Playwright CI
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  playwright-tests:
+    name: Run Playwright tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      XBS_ENV: qa
+      XBS_BROWSER: chromium
+      XBS_HEADLESS: true
+      XBS_KEEP_BROWSER_OPEN: never
+      XBS_USERNAME: ${{ secrets.XBS_USERNAME }}
+      XBS_PASSWORD: ${{ secrets.XBS_PASSWORD }}
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Install Playwright Chromium
+        run: mvn --batch-mode --no-transfer-progress exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install --with-deps chromium"
+
+      - name: Run all Maven and Playwright tests
+        run: mvn --batch-mode --no-transfer-progress test
+
+      - name: Upload HTML reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-html-reports
+          path: |
+            target/extent-report/ExtentSpark.html
+            target/cucumber-reports/cucumber.html
+            target/surefire-reports
+          if-no-files-found: warn
+          retention-days: 14
+
