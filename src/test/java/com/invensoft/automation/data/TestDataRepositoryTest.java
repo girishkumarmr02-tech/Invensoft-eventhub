@@ -46,8 +46,13 @@ public class TestDataRepositoryTest {
         CommodityContractTestData data = cases.get("TC_CCM_001");
         assertEquals(data.testCaseId(), "TC_CCM_001");
         assertEquals(data.module("basicDetails").token("pricing"), "FLAT PRICE");
-        assertEquals(data.commissionTypeSwitch().get("refNo"), "12");
-        assertEquals(data.module("commissionTypeSwitch").token("flatAmount.value"), "12");
+        assertEquals(data.commissionTypeSwitch().size(), 3);
+        assertEquals(data.effectiveCommissionDetails().size(), 9);
+        assertEquals(data.effectiveCommissionDetails().get(0).type(), "Flat Amount");
+        assertEquals(data.effectiveCommissionDetails().get(0).value(), "12");
+        assertEquals(data.documentNames("documents.select").size(), 10);
+        assertEquals(data.documentNames("documents.deselect").get(0), "Fumigation Certificate");
+        assertEquals(data.module("supplementaryTerms").token("supplementaryTerms1").isEmpty(), false);
     }
 
     @Test

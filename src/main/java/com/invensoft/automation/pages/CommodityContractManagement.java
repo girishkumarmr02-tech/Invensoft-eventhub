@@ -6,11 +6,15 @@ import com.invensoft.automation.models.SustainabilityDetail;
 import com.invensoft.automation.utils.Constants;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.PlaywrightException;
 import com.microsoft.playwright.options.AriaRole;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -351,19 +355,17 @@ public class CommodityContractManagement extends BasePage {
     }
 
     private Locator commissionRows() {
-        return page.locator("[data-section='commission'] table.comm-tbl tbody tr");
+        return page.locator("table.comm-tbl tbody tr");
     }
 
+    /** Adds rows until `required` rows exist. The same role-based locator works for both add-button positions. */
     private void ensureCommissionRows(int required) {
+        Locator addBtn = page.getByRole(AriaRole.BUTTON,
+                new Page.GetByRoleOptions().setName("Add Agent / Broker")).first();
+
         while (commissionRows().count() < required) {
             int before = commissionRows().count();
-            Locator add = before == 0
-                    ? page.locator("[data-section='commission'] button.tbl-add")
-                    : page.locator("[data-section='commission'] .xt-tbl-foot button.foot-add");
-            add.first().waitFor(new Locator.WaitForOptions()
-                    .setState(com.microsoft.playwright.options.WaitForSelectorState.VISIBLE)
-                    .setTimeout(15000));
-            add.first().click();
+            addBtn.click();
             assertThat(commissionRows()).hasCount(before + 1);
         }
     }
@@ -372,60 +374,128 @@ public class CommodityContractManagement extends BasePage {
         if (commissions == null || commissions.isEmpty()) return;
 
         for (int i = 0; i < commissions.size(); i++) {
-            ensureCommissionRows(i + 1);
-            CommissionDetail commission = commissions.get(i);
-            Locator row = commissionRows().nth(i);
+            CommissionDetail c = commissions.get(i);
+            int rowIndex = c.row() != null ? c.row() : i;
+            ensureCommissionRows(rowIndex + 1);
+            Locator row = commissionRows().nth(rowIndex);
 
-            if (commission.agentBroker() != null && !commission.agentBroker().isBlank()) {
+            // 1. Agent first: type, value and unit stay disabled until it is chosen.
+            if (hasText(c.agentBroker())) {
                 row.locator("td.cm-agent .p-dropdown").click();
-                selectOpenDropdownOption(commission.agentBroker());
+                selectOpenDropdownOption(agentSearchTerms(c.agentBroker()));
             }
-            if (commission.refNo() != null && !commission.refNo().isBlank()) {
-                row.locator("td.cm-ref input").fill(commission.refNo());
+            if (hasText(c.refNo())) {
+                row.locator("td.cm-ref input").fill(c.refNo());
             }
-            if (commission.type() != null && !commission.type().isBlank()) {
-                row.locator("td.ct-cell").getByRole(AriaRole.BUTTON,
-                        new Locator.GetByRoleOptions().setName(Pattern.compile("(?i).*" + Pattern.quote(commission.type()) + ".*"))).click();
+
+            // 2. Switch type, then wait for it to become active.
+            if (hasText(c.type())) {
+                selectCommissionType(row, c.type());
             }
-            if (commission.value() != null && !commission.value().isBlank()) {
+
+            // 3. The value is shared across types, so retype it after every switch.
+            if (hasText(c.value())) {
                 Locator valueInput = row.locator("td.cm-val input.p-inputnumber-input");
-                valueInput.fill(commission.value());
+                valueInput.fill(c.value());
                 valueInput.press("Tab");
             }
-            if (commission.valueUnit() != null && !commission.valueUnit().isBlank()) {
+
+            // 4. Currency (Flat Amount) or unit (Value). Percentage has no unit element.
+            if (hasText(c.valueUnit())) {
                 row.locator("td.cm-val .cv-unit .p-dropdown").click();
-                selectOpenDropdownOption(commission.valueUnit());
+                selectOpenDropdownOption(c.valueUnit());
             }
+
+            // 5. Verify this entry now, because the next type overwrites the shared value.
+            verifyCommissionDetail(rowIndex, c);
         }
     }
-
-    private void selectOpenDropdownOption(String value) {
-        Locator panel = page.locator(".p-dropdown-panel:visible").last();
-        panel.waitFor(new Locator.WaitForOptions().setTimeout(15000));
-
-        Locator filter = panel.locator(".p-dropdown-filter");
-        if (filter.count() > 0) filter.fill(value);
-
-        Locator option = panel.locator("li[role='option']").filter(new Locator.FilterOptions()
-                .setHasText(Pattern.compile("(?i).*" + Pattern.quote(value) + ".*"))).first();
-        option.waitFor(new Locator.WaitForOptions().setTimeout(15000));
-        option.click();
-    }
-
     public void verifyCommissionDetail(int row, CommissionDetail c) {
         Locator r = commissionRows().nth(row);
-        assertThat(r.locator("td.cm-agent .p-dropdown-label")).containsText(c.agentBroker());
-        if (c.refNo() != null && !c.refNo().isBlank()) assertThat(r.locator("td.cm-ref input")).hasValue(c.refNo());
-        assertThat(r.locator("td.ct-cell .ct-seg button.on")).hasText(c.type());
-        String shown = r.locator("td.cm-val input.p-inputnumber-input").inputValue();
-        int comparison = new java.math.BigDecimal(shown).compareTo(new java.math.BigDecimal(c.value()));
-        if (comparison != 0) {
-            throw new AssertionError("Commission value mismatch. Expected: " + c.value() + ", actual: " + shown);
+
+        if (hasText(c.agentBroker())) {
+            assertThat(r.locator("td.cm-agent .p-dropdown-label")).containsText(agentCode(c.agentBroker()));
         }
-        if (c.valueUnit() != null && !c.valueUnit().isBlank())
+        if (hasText(c.refNo())) {
+            assertThat(r.locator("td.cm-ref input")).hasValue(c.refNo());
+        }
+        if (hasText(c.type())) {
+            assertThat(r.locator("td.ct-cell .ct-seg button.on")).hasText(c.type());
+        }
+        if (hasText(c.value())) {
+            String shown = r.locator("td.cm-val input.p-inputnumber-input").inputValue();
+            if (toNumber(shown).compareTo(toNumber(c.value())) != 0) {
+                throw new AssertionError("Commission value mismatch. Expected: " + c.value() + ", actual: " + shown);
+            }
+        }
+        if (hasText(c.valueUnit())) {
             assertThat(r.locator("td.cm-val .cv-unit .p-dropdown-label")).hasText(c.valueUnit());
+        }
+        // Percentage rows have no .cv-unit, so this assertion is skipped for them.
     }
 
+    private static boolean hasText(String s) {
+        return s != null && !s.isBlank();
+    }
+
+    private static BigDecimal toNumber(String s) {
+        return new BigDecimal(s.replaceAll("[^0-9.\\-]", ""));   // handles "15 %", "1,200.00"
+    }
+
+    private static String agentCode(String label) {
+        Matcher m = Pattern.compile("\\(([^)]+)\\)").matcher(label);
+        return m.find() ? m.group(1).trim() : label;
+    }
+
+    /** "Agent (01) - Bangalore (bangalore 1)" -> [full label, "01", "Agent"] */
+    private static String[] agentSearchTerms(String label) {
+        List<String> terms = new ArrayList<>();
+        terms.add(label);
+        Matcher m = Pattern.compile("\\(([^)]+)\\)").matcher(label);
+        if (m.find()) terms.add(m.group(1).trim());
+        int paren = label.indexOf('(');
+        if (paren > 0) terms.add(label.substring(0, paren).trim());
+        return terms.toArray(new String[0]);
+    }
+
+    private void selectOpenDropdownOption(String... candidates) {
+        Locator panel = page.locator(".p-dropdown-panel:visible").last();
+        panel.waitFor(new Locator.WaitForOptions().setTimeout(15_000));
+        Locator filter = panel.locator(".p-dropdown-filter");
+        Locator options = panel.locator("li[role='option']");
+
+        for (String candidate : candidates) {
+            if (filter.count() > 0) filter.fill(candidate);
+
+            // Case-insensitive "contains" on plain text, no regex.
+            Locator contains = options.filter(new Locator.FilterOptions().setHasText(candidate));
+            try {
+                contains.first().waitFor(new Locator.WaitForOptions().setTimeout(5_000));
+            } catch (PlaywrightException e) {
+                continue;   // try the next candidate
+            }
+
+            // Prefer an exact label so "INR" does not pick "INR/MT".
+            Locator exact = panel.getByRole(AriaRole.OPTION,
+                    new Locator.GetByRoleOptions().setName(candidate).setExact(true));
+            (exact.count() > 0 ? exact.first() : contains.first()).click();
+            return;
+        }
+        throw new PlaywrightException("No dropdown option found for " + Arrays.toString(candidates));
+    }
+
+    private void selectCommissionType(Locator row, String type) {
+        row.locator("td.ct-cell .ct-seg button")
+                .filter(new Locator.FilterOptions().setHasText(type))
+                .click();
+
+        // Wait for the clicked button to become active ("on") before typing the value.
+        row.locator("td.ct-cell .ct-seg button.on")
+                .filter(new Locator.FilterOptions().setHasText(type))
+                .waitFor(new Locator.WaitForOptions().setTimeout(10_000));
+    }
+
+    // ---------- Documents section ----------
 
 
 }

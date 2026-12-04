@@ -3,9 +3,8 @@ Feature: Commodity contract management
 
   Scenario Outline: Create commodity contract - mandatory validation, Basic Details and Product Details
 
-    ## ═════════════════════════════════════════════════════════════════════════
-    ## 🔐  SETUP & LOGIN
-    ## ═════════════════════════════════════════════════════════════════════════
+    #### ── Setup and Login ─────────────────────────────────────────────
+
     Given CCM test data "<TestCaseId>" is loaded
     And open browser
 
@@ -15,9 +14,7 @@ Feature: Commodity contract management
 
     Then the user should be navigated to the dashboard
 
-    ## ═════════════════════════════════════════════════════════════════════════
-    ## 🧭  NAVIGATION
-    ## ═════════════════════════════════════════════════════════════════════════
+    #### ── Navigation ──────────────────────────────────────────────────
 
     When user navigates to "Commercial" dashboard sidebar menu
     When user clicks on "Commodity Contract Management" section on the dashboard page
@@ -29,10 +26,8 @@ Feature: Commodity contract management
     And verifies that the "Delivery Terms" section is displayed
     And verifies that the "Remarks and Instructions" section is displayed
 
+    #### ── Mandatory Field Validation ──────────────────────────────────
 
-    ## ═════════════════════════════════════════════════════════════════════════
-    ## ⚠️  MANDATORY FIELD VALIDATION
-    ## ═════════════════════════════════════════════════════════════════════════
     And click on "Mandatory Only" radio button
     Then verify the mandatory validation indicator is displayed for fields "Contract No.,Class,Pricing,Billing Location,Shipping Location,Trader,Counterparty,Shipper,Invoice Currency,Price Currency / UOM,Tax Structure,Season,Product,Units,Packing,Qty.,UOM,Price,Target Date Range,Position Month,INCO Terms,Arbitration,Weight Terms"
 
@@ -45,9 +40,8 @@ Feature: Commodity contract management
 
     And Click on "Close" and "yes" button
 
-    ## ═════════════════════════════════════════════════════════════════════════
-    ## 📝  CREATE  ›  BASIC DETAILS SECTION
-    ## ═════════════════════════════════════════════════════════════════════════
+    #### ── Basic Details ───────────────────────────────────────────────
+
     When clicks on "Create" icon on the "Commodity Contract Management" dashboard
 
     When user selects "@basicDetails.class" from the "Class" dropdown in the "Basic Details" section
@@ -81,66 +75,72 @@ Feature: Commodity contract management
     Then Click on "Navigation" toggle button
     Then Verify step number "1" section "Basic Details" displays the green completed icon
 
-    ## ═════════════════════════════════════════════════════════════════════════
-    ## 📦  CREATE  ›  PRODUCT DETAILS
-    ## ═════════════════════════════════════════════════════════════════════════
-    Given user fills product details for test case "<TestCaseId>"
-#    When user fills sustainability details for test case "<TestCaseId>"
+    #### ── Product Details ──────────────────────────────────────────────
 
+    Given user fills product details for test case "<TestCaseId>"
+    #When user fills sustainability details for test case "<TestCaseId>"
     Then Verify step number "2" section "Product Details" displays the green completed icon
 
-    ## ═════════════════════════════════════════════════════════════════════════
-    ## 📦  CREATE  ›  COMMISSION DETAILS
-    ## ═════════════════════════════════════════════════════════════════════════
-    Given user fills multiple commission details for test case "<TestCaseId>"
-    Then verify the commission details are saved for test case "<TestCaseId>"
-    Then Verify step number "3" section "Commission Details" displays the green completed icon
+    #### ── Delivery Terms ───────────────────────────────────────────────
 
-     ## ═════════════════════════════════════════════════════════════════════════
-#    ## 🚢  CREATE  ›  DELIVERY TERMS
-#    ## ═════════════════════════════════════════════════════════════════════════
-#    When the user selects Incoterms "EXW,CIP,CPT,DAF,DDP,DDU,FCA" one by one and verifies "Place" is mandatory
+    When the user selects Incoterms "EXW,CIP,CPT,DAF,DDP,DDU,FCA" one by one and verifies "Place" is mandatory
+
+    #When user selects "@validatedeliveryTerms.portOfLoading" from the "Port Of Loading" dropdown in the "Delivery Terms" section
+    #When user selects "@validatedeliveryTerms.portOfDischarge" from the "Port Of Discharge" dropdown in the "Delivery Terms" section
+    #Then verify the validation message "Port Of Loading And Port Of Discharge Cannot Be Same" is displayed
+
+    When user selects "@deliveryTerms.incoTerms" from the "INCO Terms" dropdown in the "Delivery Terms" section
+    When user enters "@deliveryTerms.place" in "Place" text field in the "Delivery Terms" section
+    When user selects "@deliveryTerms.basisOfSale" from the "Basis Of Sale" dropdown in the "Delivery Terms" section
+    When user selects "@modify.portOfLoading" from the "Port Of Loading" dropdown in the "Delivery Terms" section
+    When user enters "@deliveryTerms.polDescription" in "POL Description" text field in the "Delivery Terms" section
+
+    When user selects "@deliveryTerms.portOfDischarge" from the "Port Of Discharge" dropdown in the "Delivery Terms" section
+    When user enters "@deliveryTerms.podDescription" in "POD Description" text field in the "Delivery Terms" section
+    When user selects "@deliveryTerms.finalDestination" from the "Final Destination" dropdown in the "Delivery Terms" section
+    When user selects "@deliveryTerms.weightTerms" from the "Weight Terms" dropdown in the "Delivery Terms" section
+    When user selects "@deliveryTerms.countryOfOrigin" from the "Country Of Origin" dropdown in the "Delivery Terms" section
+
+    When user selects "@deliveryTerms.arbitration" from the "Arbitration" dropdown in the "Delivery Terms" section
+    When user enters "@deliveryTerms.termsAndConditions" in "Terms And Conditions" long text area field in the "Delivery Terms" section
+    Then Verify step number "3" section "Delivery Terms" displays the green completed icon
+
+    #### ── Commission Details ──────────────────────────────────────────
+
+    Given user fills multiple commission details for test case "<TestCaseId>"
+    ##Then verify the commission details are saved for test case "<TestCaseId>"
+    Then Verify step number "4" section "Commission Details" displays the green completed icon
+
+    #### ── Documents ───────────────────────────────────────────────────
+
+    When user click on "Add Documents " page button
+    When user selects "@documents.documentSet" from the "Document Set" dropdown in the "Documents" section
+    When the user selects the checkboxes listed in test data "documents.select" under "Document Set"
+    When the user deselects the checkboxes listed in test data "documents.deselect" under "Document Set"
+
+    #### ── Supplementary Terms ────────────────────────────────────────4─
+
+   When user click on "Supplementary Terms" page button
+    When user enters "@supplementaryTerms.supplementaryTerms1" in "Supplementary Term 1" long text area field in the "Supplementary Terms" section
+    When user enters "@supplementaryTerms.supplementaryTerms2" in "Supplementary Term 2" long text area field in the "Supplementary Terms" section
+    When user enters "@supplementaryTerms.supplementaryTerms3" in "Supplementary Term 3" long text area field in the "Supplementary Terms" section
+    When user enters "@supplementaryTerms.supplementaryTerms4" in "Supplementary Term 4" long text area field in the "Supplementary Terms" section
+    When user enters "@supplementaryTerms.supplementaryTerms5" in "Supplementary Term 5" long text area field in the "Supplementary Terms" section
+    When user enters "@supplementaryTerms.supplementaryTerms6" in "Supplementary Term 6" long text area field in the "Supplementary Terms" section
+    When user enters "@supplementaryTerms.supplementaryTerms7" in "Supplementary Term 7" long text area field in the "Supplementary Terms" section
+    When user enters "@supplementaryTerms.supplementaryTerms8" in "Supplementary Term 8" long text area field in the "Supplementary Terms" section
+    When user enters "@supplementaryTerms.supplementaryTerms9" in "Supplementary Term 9" long text area field in the "Supplementary Terms" section
+    When user enters "@supplementaryTerms.supplementaryTerms10" in "Supplementary Term 10" long text area field in the "Supplementary Terms" section
+
+    #### ── Remarks and Instructions ──────────────────────────────────────
+
+    When user enters "@remarks.remarks" in "Remarks" long text area field in the "Remarks and Instructions" section
+    When user enters "@remarks.instructions" in "Instructions" long text area field in the "Remarks and Instructions" section
+    When user enters "@remarks.internalRemarks" in "Internal Remarks" long text area field in the "Remarks and Instructions" section
+
+    #### ── Save and Verify Created Contract ─────────────────────────────
+
 #
-#    When user selects "@validatedeliveryTerms.portOfLoading" from the "Port Of Loading" dropdown in the "Delivery Terms" section
-#    When user selects "@validatedeliveryTerms.portOfDischarge" from the "Port Of Discharge" dropdown in the "Delivery Terms" section
-#    Then verify the validation message "Port Of Loading And Port Of Discharge Cannot Be Same" is displayed
-#
-#    When user selects "@deliveryTerms.incoTerms" from the "INCO Terms" stale dropdown in the "Delivery Terms" section
-#    When user enters "@deliveryTerms.place" in "Place" text field in the "Delivery Terms" section
-#    When user selects "@deliveryTerms.basisOfSale" from the "Basis Of Sale" dropdown in the "Delivery Terms" section
-#    When user selects "@modify.portOfLoading" from the "Port Of Loading" modified dropdown in the "Delivery Terms" section
-#    When user enters "@deliveryTerms.polDescription" in "POL Description" text field in the "Delivery Terms" section
-#
-#    When user selects "@deliveryTerms.portOfDischarge" from the "Port Of Discharge" modified dropdown in the "Delivery Terms" section
-#    When user enters "@deliveryTerms.podDescription" in "POD Description" text field in the "Delivery Terms" section
-#    When user selects "@deliveryTerms.finalDestination" from the "Final Destination" dropdown in the "Delivery Terms" section
-#    When user selects "@deliveryTerms.weightTerms" from the "Weight Terms" dropdown in the "Delivery Terms" section
-#    When user selects "@deliveryTerms.countryOfOrigin" from the "Country Of Origin" dropdown in the "Delivery Terms" section
-#
-#    When user selects "@deliveryTerms.arbitration" from the "Abritration" dropdown in the "Delivery Terms" section
-#    When user enters "@deliveryTerms.termsAndConditions" in "Terms And Conditions" long text area field in the "Delivery Terms" section
-#    Then Verify step number "4" section "Delivery Terms" displays the green completed icon
-#
-#    ## ═════════════════════════════════════════════════════════════════════════
-#    ## 📄  CREATE  ›  DOCUMENTS
-#    ## ═════════════════════════════════════════════════════════════════════════
-#    When user selects "@documents.documentSet" from the "Document Set" dropdown in the "Documents" section
-#    When the user selects the checkboxes listed in test data "documents.select" under "Document Set"
-#
-#    When the user deselects the checkboxes listed in test data "documents.deselect" under "Document Set"
-#
-#    ## ═════════════════════════════════════════════════════════════════════════
-#    ## 💬  CREATE  ›  REMARKS & INSTRUCTIONS
-#    ## ═════════════════════════════════════════════════════════════════════════
-#    When user enters "@remarks.remarks" in "Remarks" long text area field in the "Remarks and Instructions" section
-#    When user enters "@remarks.instructions" in "Instructions" long text area field in the "Remarks and Instructions" section
-#    When user enters "@remarks.internalRemarks" in "Internal Remarks" long text area field in the "Remarks and Instructions" section
-#
-#    ## ═════════════════════════════════════════════════════════════════════════
-#    ## 💾  SAVE & VERIFY CREATED CONTRACT
-#    ## ═════════════════════════════════════════════════════════════════════════
-#    And click on "Save" button
-#    And verify the message "@contract.createdMessage" is displayed
 #    Then capture "CommercialCommodityPO" "Contract No."
 #    Then user captures the created contract number
 #
@@ -149,6 +149,7 @@ Feature: Commodity contract management
 #    Then search for the created "CommercialCommodityPO" by "ContractNumber"
 #    When the user selects the "Purchase""checkbox" for the created Purchase Order
 
+     ### ── End of Test Cases ─────────────────────────────
 
     Examples:
 

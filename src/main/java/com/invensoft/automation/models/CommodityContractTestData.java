@@ -17,10 +17,11 @@ public record CommodityContractTestData(
         Map<String, String> deliveryTerms,
         Map<String, String> validatedeliveryTerms,
         Map<String, Object> documents,
+        List<Map<String, String>> supplementaryTerms,
         Map<String, String> remarks,
         Map<String, String> contract,
         Map<String, String> modify,
-        Map<String, Object> commissionTypeSwitch,
+        List<Map<String, Object>> commissionTypeSwitch,
         List<ProductDetail> productDetails,
         List<CommissionDetail> commissionDetails,
         Map<String, String> commissionDetailsValidation) implements TestData {
@@ -39,10 +40,15 @@ public record CommodityContractTestData(
     }
 
     public List<String> documentNames(String key) {
-        Object value = documents == null ? null : documents.get(key);
-        if (value == null) return List.of();
+        if (key == null || key.isBlank()) throw new TestDataException("Document test-data key is missing");
+        String normalizedKey = key.trim();
+        int dot = normalizedKey.lastIndexOf('.');
+        if (dot >= 0) normalizedKey = normalizedKey.substring(dot + 1);
+
+        Object value = documents == null ? null : documents.get(normalizedKey);
+        if (value == null) throw new TestDataException("Missing documents." + normalizedKey + " test-data list");
         if (value instanceof List<?> items) return items.stream().map(String::valueOf).toList();
-        throw new TestDataException("documents." + key + " must be a JSON array");
+        throw new TestDataException("documents." + normalizedKey + " must be a JSON array");
     }
 
     public TestDataModule module(String name) {
@@ -56,6 +62,7 @@ public record CommodityContractTestData(
             case "modify" -> modify;
             case "commissionTypeSwitch" -> commissionTypeSwitchValues();
             case "commissionDetailsValidation" -> commissionDetailsValidation;
+            case "supplementaryTerms" -> supplementaryTermsValues();
             case "productDetails" -> firstProductValues();
             case "commissionDetails" -> firstCommissionValues();
             case "documents" -> documents == null || documents.get("documentSet") == null
@@ -102,11 +109,26 @@ public record CommodityContractTestData(
     private Map<String, String> commissionTypeSwitchValues() {
         if (commissionTypeSwitch == null || commissionTypeSwitch.isEmpty()) return Map.of();
         Map<String, String> values = new java.util.LinkedHashMap<>();
-        commissionTypeSwitch.forEach((k, v) -> {
-            if (v instanceof Map<?, ?> map) {
-                map.forEach((mk, mv) -> values.put(k + "." + mk, String.valueOf(mv)));
+        Map<String, Object> first = commissionTypeSwitch.get(0);
+        first.forEach((key, value) -> {
+            if (value instanceof Map<?, ?> nested) {
+                nested.forEach((nestedKey, nestedValue) ->
+                        values.put(key + "." + nestedKey, String.valueOf(nestedValue)));
             } else {
-                values.put(k, String.valueOf(v));
+                values.put(key, String.valueOf(value));
+            }
+        });
+        return values;
+    }
+
+    private Map<String, String> supplementaryTermsValues() {
+        if (supplementaryTerms == null || supplementaryTerms.isEmpty()) return Map.of();
+        Map<String, String> values = new java.util.LinkedHashMap<>();
+        Map<String, String> first = supplementaryTerms.get(0);
+        first.forEach((key, value) -> {
+            values.put(key, value);
+            if (key.startsWith("supplementaryTerm") && !key.startsWith("supplementaryTerms")) {
+                values.put("supplementaryTerms" + key.substring("supplementaryTerm".length()), value);
             }
         });
         return values;
@@ -123,5 +145,47 @@ public record CommodityContractTestData(
     private static boolean blank(String value) {
         return value == null || value.isBlank(); 
     }
+
+    public List<CommissionDetail> effectiveCommissionDetails() {
+        if (commissionDetails != null && !commissionDetails.isEmpty()) return commissionDetails;
+        if (commissionTypeSwitch == null || commissionTypeSwitch.isEmpty()) return List.of();
+
+        List<CommissionDetail> rows = new ArrayList<>();
+        for (int row = 0; row < commissionTypeSwitch.size(); row++) {
+            Map<String, Object> item = commissionTypeSwitch.get(row);
+            String agent = value(item, "commissionAgentBroker");
+            String refNo = value(item, "refNo");
+
+            Map<?, ?> flatAmount = nested(item, "flatAmount");
+            if (!flatAmount.isEmpty()) {
+                rows.add(new CommissionDetail(agent, refNo, "Flat Amount",
+                        value(flatAmount, "value"), value(flatAmount, "currency"), row));
+            }
+
+            Map<?, ?> percentage = nested(item, "percentage");
+            if (!percentage.isEmpty()) {
+                rows.add(new CommissionDetail(agent, refNo, "Percentage",
+                        value(percentage, "value"), null, row));
+            }
+
+            Map<?, ?> amountValue = nested(item, "value");
+            if (!amountValue.isEmpty()) {
+                rows.add(new CommissionDetail(agent, refNo, "Value",
+                        value(amountValue, "value"), value(amountValue, "valueUnit"), row));
+            }
+        }
+        return rows;
+    }
+
+    private static Map<?, ?> nested(Map<String, Object> item, String key) {
+        Object value = item.get(key);
+        return value instanceof Map<?, ?> map ? map : Map.of();
+    }
+
+    private static String value(Map<?, ?> map, String key) {
+        Object value = map.get(key);
+        return value == null ? null : String.valueOf(value);
+    }
+
 
 }

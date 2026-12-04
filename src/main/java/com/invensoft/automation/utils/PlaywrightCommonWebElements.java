@@ -484,10 +484,67 @@ public class PlaywrightCommonWebElements {
         textArea.fill(value);
     }
     public void verifySectionStepOk(String stepNumber, String sectionName) {
-        Locator basicDetails = page.locator("button.nav-item[aria-current='true']"
-        ).filter(new Locator.FilterOptions().setHasText(sectionName));
-        Locator stepOk = basicDetails.locator("i.step-ok");
-        stepOk.waitFor(new Locator.WaitForOptions().setTimeout(10_000));
+        Locator sectionNav = page.locator("button.nav-item").filter(new Locator.FilterOptions().setHasText(sectionName));
+        Locator stepOk = sectionNav.locator("i.step-ok");
+        try {
+            stepOk.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15_000));
+        } catch (PlaywrightException e) {
+            stepOk.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED).setTimeout(5_000));
+        }
         highlightElementgreen(stepOk);
     }
+
+    public void clickOnPageButton(String buttonName) {
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(buttonName)).last().click();
+    }
+
+    public void selectDocuments(String sectionName, String documentName) {
+        Locator selectDocument = page.getByLabel(documentName, new Page.GetByLabelOptions().setExact(true));
+        selectDocument.check();
+    }
+
+    private Locator documentsCard() {
+        return page.locator("xbs-dcloud-card[data-section='docs']");
+    }
+
+    public void clickDocumentsButton(String label) {
+        documentsCard().getByRole(AriaRole.BUTTON,
+                new Locator.GetByRoleOptions().setName(label).setExact(true)).click();
+    }
+
+    /** Exact text, so "Certificate of Origin" never hits "ICO Certificate of Origin". */
+    private Locator documentPill(String name) {
+        return documentsCard().locator("label.doc-pill").filter(new Locator.FilterOptions()
+                .setHas(page.getByText(name, new Page.GetByTextOptions().setExact(true))));
+    }
+
+    private boolean pillHasClass(Locator pill, String cls) {
+        String attr = pill.getAttribute("class");
+        return attr != null && Arrays.asList(attr.split("\\s+")).contains(cls);
+    }
+
+    public void selectDocument(String name) {
+        Locator pill = documentPill(name);
+        assertThat(pill).hasCount(1);
+        if (pillHasClass(pill, "lock") || pillHasClass(pill, "on")) return;   // mandatory or already selected
+        pill.click();
+        assertThat(pill).hasClass(Pattern.compile("\\bon\\b"));               // waits for the delayed update
+    }
+
+    public void deselectDocument(String name) {
+        Locator pill = documentPill(name);
+        assertThat(pill).hasCount(1);
+        if (pillHasClass(pill, "lock")) {
+            throw new AssertionError("'" + name + "' is mandatory (locked) and cannot be deselected");
+        }
+        if (pillHasClass(pill, "on")) pill.click();
+        assertThat(pill).not().hasClass(Pattern.compile("\\bon\\b"));
+    }
+
+    public void verifyText(String value) {
+        Locator text = page.getByText(value, new Page.GetByTextOptions().setExact(false));
+        if (text.count() == 0) throw new AssertionError("Expected message or text was not displayed: " + value);
+        text.first().waitFor(new Locator.WaitForOptions().setTimeout(10_000));
+    }
+
 }

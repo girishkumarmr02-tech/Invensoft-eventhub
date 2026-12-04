@@ -52,28 +52,60 @@
         }
       }
     ],
-    "commissionTypeSwitch": {
-      "row": 0,
-      "refNo": "12",
-      "flatAmount": {
-        "value": "12",
-        "currency": "INR"
+    "commissionTypeSwitch": [
+      {
+        "commissionAgentBroker": "BRACKENRIDGE TRADE AGENCY (BTA-CP-046) - BTA-CP-046 (BTA-CP-046)",
+        "refNo": "12",
+        "flatAmount": {
+          "value": "12",
+          "currency": "INR"
+        },
+        "percentage": {
+          "value": "15"
+        },
+        "value": {
+          "value": "12",
+          "valueUnit": "INR/MT"
+        }
       },
-      "percentage": {
-        "value": "15"
+      {
+        "commissionAgentBroker": "COPPERFIELD TRADE REPRESENTATIVES (CTR-CP-035) - CTR-CP-035 (CTR-CP-035)",
+        "refNo": "12",
+        "flatAmount": {
+          "value": "12",
+          "currency": "INR"
+        },
+        "percentage": {
+          "value": "15"
+        },
+        "value": {
+          "value": "12",
+          "valueUnit": "INR/MT"
+        }
       },
-      "value": {
-        "value": "12",
-        "valueUnit": "INR/MT"
+        {
+          "commissionAgentBroker": "LIONSGATE PROCUREMENT AGENCY (LPA-CP-033) - LPA-CP-033 (LPA-CP-033)",
+          "refNo": "12",
+          "flatAmount": {
+            "value": "12",
+            "currency": "INR"
+          },
+          "percentage": {
+            "value": "15"
+          },
+          "value": {
+            "value": "12",
+            "valueUnit": "INR/MT"
+          }
       }
-    },
+    ],
     "deliveryTerms": {
       "incoTerms": "DWH",
       "portOfDischarge": "Hamburg",
       "weightTerms": "Re Weights",
       "place": "Uganda",
       "podDescription": "Nhava Sheva Port, Maharashtra, India",
-      "arbitration": "AB",
+      "arbitration": "Hamburg",
       "basisOfSale": "SAS - Repeat",
       "finalDestination": "Busan",
       "portOfLoading": "Busan",
@@ -88,22 +120,35 @@
     "documents": {
       "documentSet": "CERTIFICATES REQUIRED FOR ECC",
       "select": [
-        "PREFERENTIAL ENTRY CERTIFICATE",
-        "INSURANCE CERTIFICATE",
-        "WEIGHT AND QUALITY CERTIFICATE",
-        "HEALTH PHYTOSANITARY AND NON-RADIATION CERTIFICATES",
-        "FUMIGATION CERTIFICATE",
-        "3/3 ORIGINAL BILL OF LADING AND COPY OF NON-NEGOTIABLE",
-        "PHYTOSANITARY CERTIFICATE",
-        "NON-RADIATION CERTIFICATE",
-        "CERTIFICATE OF ORIGIN"
+        "3/3 Original Bill of Lading and Copy of Non-Negotiable",
+        "Certificate of Origin",
+        "Fumigation Certificate",
+        "Health Phytosanitary and Non-Radiation Certificates",
+        "ICO Certificate of Origin",
+        "Insurance Certificate",
+        "Non-Radiation Certificate",
+        "Phytosanitary Certificate",
+        "Preferential Entry Certificate",
+        "Weight and Quality Certificate"
       ],
       "deselect": [
-        "WEIGHT AND QUALITY CERTIFICATE",
-        "HEALTH PHYTOSANITARY AND NON-RADIATION CERTIFICATES",
-        "FUMIGATION CERTIFICATE"
+        "Fumigation Certificate"
       ]
     },
+    "supplementaryTerms": [
+      {
+        "supplementaryTerm1": "The seller shall ensure that the goods are packed securely and suitably for the agreed mode of transport.",
+        "supplementaryTerm2": "The seller shall provide the buyer with the shipping documents promptly after dispatch.",
+        "supplementaryTerm3": "The goods shall conform to the quality and specifications agreed in this contract.",
+        "supplementaryTerm4": "The buyer may inspect the goods at the agreed inspection point before acceptance.",
+        "supplementaryTerm5": "The seller shall notify the buyer promptly of any expected delay to shipment or delivery.",
+        "supplementaryTerm6": "Each party shall notify the other promptly of any event that may prevent or delay performance of this contract.",
+        "supplementaryTerm7": "Any change to the quantity, specifications, or delivery schedule must be agreed in writing by both parties.",
+        "supplementaryTerm8": "The buyer shall report any visible shortage or damage within five business days of delivery.",
+        "supplementaryTerm9": "Each party shall keep confidential any non-public commercial information received from the other party.",
+        "supplementaryTerm10": "This contract may be amended only in writing by authorized representatives of both parties."
+      }
+    ],
     "remarks": {
       "remarks": "Delivery should meet the agreed quality specifications.",
       "instructions": "Price confirmed with supplier; pending manager approval.",

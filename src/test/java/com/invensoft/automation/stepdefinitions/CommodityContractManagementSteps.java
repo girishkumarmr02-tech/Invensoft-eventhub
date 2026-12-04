@@ -16,6 +16,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.testng.Assert;
+import com.invensoft.automation.models.CommissionDetail;
 
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -46,7 +47,7 @@ public class CommodityContractManagementSteps {
         context.put(MODULE, testData);
 
         for (String section : List.of("basicDetails", "productDetails", "commissionDetails",
-                "commissionTypeSwitch", "deliveryTerms", "validatedeliveryTerms", "documents", "remarks", "contract", "modify",
+                "commissionTypeSwitch", "supplementaryTerms", "deliveryTerms", "validatedeliveryTerms", "documents", "remarks", "contract", "modify",
                 "commissionDetailsValidation")) {
             context.put(section, testData.module(section));
         }
@@ -272,178 +273,57 @@ public class CommodityContractManagementSteps {
 
     @Given("user fills multiple commission details for test case {string}")
     public void userFillsMultipleCommissionDetailsForTestCase(String testCaseId) {
-        List<CommissionDetail> commissions = data(testCaseId).commissionDetails();
+        List<CommissionDetail> commissions = data(testCaseId).effectiveCommissionDetails();
         ccm().fillCommissionDetails(commissions);
     }
 
     @Then("verify the commission details are saved for test case {string}")
     public void verifyTheCommissionDetailsAreSavedForTestCase(String testCaseId) {
-        List<CommissionDetail> commissions = data(testCaseId).commissionDetails();
-        if (commissions == null || commissions.isEmpty()) return;
-        for (int i = 0; i < commissions.size(); i++) {
-
-            ccm().verifyCommissionDetail(i, commissions.get(i));
+        List<CommissionDetail> commissions = data(testCaseId).effectiveCommissionDetails();
+        for (CommissionDetail commission : commissions) {
+            ccm().verifyCommissionDetail(commission.row() != null ? commission.row() : 0, commission);
         }
     }
+
+    @When("user click on {string} page button")
+    public void userClickOnPageButton(String buttonName) {
+        pcw().clickOnPageButton(buttonName);
+    }
+    @When("the user selects the checkboxes listed in test data {string} under {string}")
+    public void theUserSelectsTheCheckboxesListedInTestDataUnder(String testDataPath, String groupName) {
+        pcw().clickDocumentsButton("Select All");
+        pcw().clickDocumentsButton("Clear");
+
+        CommodityContractTestData testData = context.get(MODULE, CommodityContractTestData.class);
+        for (String name : testData.documentNames(testDataPath)) {
+            pcw().selectDocument(name);
+        }
+    }
+
+    @When("the user deselects the checkboxes listed in test data {string} under {string}")
+    public void theUserDeselectsTheCheckboxesListedInTestDataUnder(String testDataPath, String groupName) {
+        CommodityContractTestData testData = context.get(MODULE, CommodityContractTestData.class);
+        for (String name : testData.documentNames(testDataPath)) {
+            pcw().deselectDocument(name);
+        }
+    }
+
+    @When("the user selects Incoterms {string} one by one and verifies {string} is mandatory")
+    public void theUserSelectsIncotermsOneByOneAndVerifiesIsMandatory(String incoterms, String field) {
+        for (String term : incoterms.split(",")) {
+            pcw().selectDropdownValue("Delivery Terms", "INCO Terms", term.trim());
+            ccm().verifyRequiredMarkers(List.of(field));
+        }
+
+    }
+
+    @Then("verify the validation message {string} is displayed")
+    public void verifyTheValidationMessageIsDisplayed(String message) {
+        pcw().verifyText(context.resolve(message));
+    }
+
+    @And("verify the message {string} is displayed")
+    public void verifyTheMessageIsDisplayed(String message) {
+        pcw().verifyText(context.resolve(message));
+    }
 }
-
-//    @And("verifies that the {string} section is displayed")
-//    public void sectionIsDisplayed(String section) {
-//        Assert.assertTrue(ccm().sectionVisible(section), section + " section should be visible");
-//    }
-//
-//    @When("click on {string} button")
-//    public void whenClickFormButton(String name) { clickSaveButton(name); }
-//
-//    @And("click on {string} button")
-//    public void andClickFormButton(String name) { clickSaveButton(name); }
-//
-//    private void clickSaveButton(String name) {
-//        Assert.assertEquals(name, "Save");
-//        ccm().save();
-//    }
-//
-//    @Then("verify the mandatory validation indicator is displayed for fields {string}")
-//    public void mandatoryIndicators(String fields) {
-//        ccm().verifyRequiredMarkers(Arrays.stream(fields.split(",")).map(String::trim).distinct().toList());
-//    }
-//
-//    @Then("Verify step number {string} section {string} displays the mandatory red badge")
-//    public void mandatoryBadge(String number, String section) { ccm().verifyStepState(number, section, false); }
-//
-//    @Then("Verify step number {string} section {string} displays the green completed icon")
-//    public void completedBadge(String number, String section) { ccm().verifyStepState(number, section, true); }
-//
-//    @When("user selects {string} from the {string} dropdown in the {string} section")
-//    public void regularDropdown(String value, String field, String section) { selectDropdown(value, field, section); }
-//
-//    @When("user selects {string} from the {string} literal dropdown in the {string} section")
-//    public void literalDropdown(String value, String field, String section) { selectDropdown(value, field, section); }
-//
-//    @When("user selects {string} from the {string} stale dropdown in the {string} section")
-//    public void staleDropdown(String value, String field, String section) {
-//        selectDropdown(value, field, section); }
-//
-//    @When("user selects {string} from the {string} modified dropdown in the {string} section")
-//    public void modifiedDropdown(String value, String field, String section) { selectDropdown(value, field, section); }
-//
-//    private void selectDropdown(String value, String field, String section) {
-//        ccm().section(section).waitFor();
-//        ccm().select(field, context.resolve(value));
-//    }
-//
-//    @Then("verify that the {string} field is automatically populated based on the logged-in {string}")
-//    public void verifyAutoField(String field, String expected) {
-//        Assert.assertEquals(ccm().fieldValue(field), context.resolve(expected), field + " should be populated from the active user");
-//    }
-//
-//    @Then("verify that the {string} field is displayed as {string}")
-//    public void verifyFieldValue(String field, String expected) {
-//        Assert.assertEquals(ccm().fieldValue(field), context.resolve(expected), field + " value mismatch");
-//    }
-//
-//    @When("user enters {string} in {string} text field in the {string} section")
-//    public void fillShortField(String value, String field, String section) { fillField(value, field, section); }
-//
-//    @When("user enters {string} in {string} long text area field in the {string} section")
-//    public void fillLongField(String value, String field, String section) { fillField(value, field, section); }
-//
-//    private void fillField(String value, String field, String section) {
-//        ccm().section(section).waitFor();
-//        ccm().fillField(field, context.resolve(value));
-//    }
-//
-//    @When("user selects {string} verify {string} value is displayed")
-//    public void selectCommissionTypeAndVerifyCurrency(String type, String currency) {
-//        CommodityContractTestData data = context.get(MODULE, CommodityContractTestData.class);
-//        ccm().ensureCommissionRow(data.commissionDetailsValidation().get("agentBroker"),
-//                data.commissionDetailsValidation().get("refNo"));
-//        ccm().select("Type", context.resolve(type));
-//        ccm().verifyText(context.resolve(currency));
-//    }
-//
-//    @Given("user fills multiple product details for test case {string}")
-//    public void fillProductDetails(String testCaseId) {
-//        List<ProductDetail> products = data(testCaseId).productDetails();
-//        for (int i = 0; i < products.size(); i++) {
-//            if (i > 0) ccm().addProduct();
-//            ccm().fillProduct(products.get(i), i);
-//        }
-//    }
-//
-//    @Given("user fills multiple commission details for test case {string}")
-//    public void fillCommissionDetails(String testCaseId) {
-//        List<CommissionDetail> rows = data(testCaseId).commissionDetails();
-//        if (rows == null) return;
-//        for (int i = 0; i < rows.size(); i++) ccm().fillCommission(rows.get(i), i);
-//    }
-//
-//    @When("the user selects Incoterms {string} one by one and verifies {string} is mandatory")
-//    public void verifyIncotermsRequirePlace(String incoterms, String field) {
-//        for (String term : incoterms.split(",")) {
-//            ccm().select("INCO Terms", term.trim());
-//            ccm().verifyRequiredMarkers(List.of(field));
-//        }
-//    }
-//
-//    @Then("verify the validation message {string} is displayed")
-//    public void validationMessage(String message) { ccm().verifyText(context.resolve(message)); }
-//
-//    @And("verify the validation message {string} is displayed")
-//    public void andValidationMessage(String message) { validationMessage(message); }
-//
-//    @When("the user selects the checkboxes listed in test data {string} under {string}")
-//    public void checkDocuments(String listName, String section) {
-//        CommodityContractTestData testData = context.get(MODULE, CommodityContractTestData.class);
-//        ccm().section(section).waitFor();
-//        ccm().selectDocumentSetValues(testData.documentNames(listName.substring(listName.lastIndexOf('.') + 1)), true);
-//    }
-//
-//    @When("the user deselects the checkboxes listed in test data {string} under {string}")
-//    public void uncheckDocuments(String listName, String section) {
-//        CommodityContractTestData testData = context.get(MODULE, CommodityContractTestData.class);
-//        ccm().section(section).waitFor();
-//        ccm().selectDocumentSetValues(testData.documentNames(listName.substring(listName.lastIndexOf('.') + 1)), false);
-//    }
-//
-//    @And("verify the message {string} is displayed")
-//    public void successMessage(String message) { ccm().verifyText(context.resolve(message)); }
-//
-//    @Then("capture {string} {string}")
-//    public void captureContractNumber(String objectType, String field) {
-//        Assert.assertEquals(objectType, "CommercialCommodityPO");
-//        Assert.assertEquals(field, "Contract No.");
-//        createdContractNumber = ccm().firstContractNumber();
-//        context.log("Created contract: " + createdContractNumber);
-//    }
-//
-//    @Then("user captures the created contract number")
-//    public void createdNumberCaptured() { Assert.assertFalse(createdContractNumber == null || createdContractNumber.isBlank()); }
-//
-//    @And("verify {string} is in {string} status")
-//    public void verifyStatus(String field, String expected) {
-//        Assert.assertEquals(field, "Contract No.");
-//        Assert.assertTrue(ccm().contractRow(createdContractNumber).getByText(context.resolve(expected),
-//                new com.microsoft.playwright.Page.GetByTextOptions().setExact(true)).isVisible(), "Contract status mismatch");
-//    }
-//
-//    @Then("verify the {string} menu items is displayed for {string}")
-//    public void verifyRowMenu(String menuItems, String field) {
-//        Assert.assertEquals(field, "Contract No.");
-//        ccm().verifyMenuItems(createdContractNumber, context.resolve(menuItems));
-//    }
-//
-//    @Then("search for the created {string} by {string}")
-//    public void searchCreatedContract(String objectType, String key) {
-//        Assert.assertEquals(objectType, "CommercialCommodityPO");
-//        Assert.assertEquals(key, "ContractNumber");
-//        ccm().searchContract(createdContractNumber);
-//    }
-//
-//    @When("^the user selects the \"([^\"]*)\"\"([^\"]*)\" for the created Purchase Order$")
-//    public void selectCreatedPurchaseOrder(String label, String control) {
-//        Assert.assertEquals(label, "Purchase");
-//        Assert.assertEquals(control, "checkbox");
-//        ccm().selectPurchaseOrder(createdContractNumber);
-//    }
-
