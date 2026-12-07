@@ -42,6 +42,7 @@
         "positionMonth": "Oct-2029",
         "quality": "quality test",
         "certificationPremium": "UTZ",
+
         "sustainability": {
           "certification": "4C",
           "certificationPremium": "1",
@@ -65,6 +66,7 @@
         "positionMonth": "Oct-2029",
         "quality": "quality test",
         "certificationPremium": "UTZ",
+
         "sustainability": {
           "certification": "4C",
           "certificationPremium": "1",
@@ -87,6 +89,7 @@
         "positionMonth": "Oct-2029",
         "quality": "quality test",
         "certificationPremium": "UTZ",
+
         "sustainability": {
           "certification": "4C",
           "certificationPremium": "1",
@@ -146,7 +149,6 @@
     ],
     "deliveryTerms": {
       "incoTerms": "DWH",
-      "portOfDischarge": "Hamburg",
       "weightTerms": "Re Weights",
       "place": "Uganda",
       "podDescription": "Nhava Sheva Port, Maharashtra, India",
@@ -154,6 +156,8 @@
       "basisOfSale": "SAS - Repeat",
       "finalDestination": "Busan",
       "portOfLoading": "Busan",
+      "portOfDischarge": "Busan",
+      "portOfDischargeupdated": "Hamburg",
       "termsAndConditions": "The goods must meet the agreed quality.",
       "polDescription": "Port of Santos, Sao Paulo, Brazil",
       "countryOfOrigin": "China"
@@ -182,9 +186,9 @@
     },
     "supplementaryTerms": [
       {
-        "supplementaryTerm1": "The seller shall ensure that the goods are packed securely and suitably for the agreed mode of transport.",
-        "supplementaryTerm2": "The seller shall provide the buyer with the shipping documents promptly after dispatch.",
-        "supplementaryTerm3": "The goods shall conform to the quality and specifications agreed in this contract.",
+        "supplementaryTerm1": "Hello_World42! café naïve Ωmega Русский हिन्दी 日本語 العربية €100 — test@Example.com \uD83D\uDE80 [A-Z] {x: 3.14} ©2026 #MixedCase\\tspaces",
+        "supplementaryTerm2": "@#$%^Hello_World42! café naïve Ωmega Русский हिन्दी 日本語 العربية €100 — test@Example.com \uD83D\uDE80 [A-Z] {x: 3.14} ©2026 #MixedCase\\tspaces",
+        "supplementaryTerm3": "日本語Hello_World42! café naïve Ωmega Русский हिन्दी 日本語 العربية €100 — test@Example.com \uD83D\uDE80 [A-Z] {x: 3.14} ©2026 #MixedCase\\tspaces",
         "supplementaryTerm4": "The buyer may inspect the goods at the agreed inspection point before acceptance.",
         "supplementaryTerm5": "The seller shall notify the buyer promptly of any expected delay to shipment or delivery.",
         "supplementaryTerm6": "Each party shall notify the other promptly of any event that may prevent or delay performance of this contract.",
@@ -196,7 +200,7 @@
     ],
     "remarks": {
       "remarks": "Delivery should meet the agreed quality specifications.",
-      "instructions": "Price confirmed with supplier; pending manager approval.",
+      "instructions": "공급업체와 가격을 확정했으며, 관리자 승인을 기다리고 있습니다.",
       "internalRemarks": "Pack in 1 MT Big Bags and deliver to the designated warehouse."
     },
     "contract": {

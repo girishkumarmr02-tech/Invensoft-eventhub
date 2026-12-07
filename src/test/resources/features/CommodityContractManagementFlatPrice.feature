@@ -28,6 +28,9 @@ Feature: Commodity contract management
 
     #### ── Mandatory Field Validation ──────────────────────────────────ci
 
+    Then verify that "Amend No." field is "disabled" by default in the "Basic Details" section
+    Then verify that "Amend Date" field is "disabled" by default in the "Basic Details" section
+
     And click on "Mandatory Only" radio button
     Then verify the mandatory validation indicator is displayed for fields "Contract No.,Class,Pricing,Billing Location,Shipping Location,Trader,Counterparty,Shipper,Invoice Currency,Price Currency / UOM,Tax Structure,Season,Product,Units,Packing,Qty.,UOM,Price,Target Date Range,Position Month,INCO Terms,Arbitration,Weight Terms"
 
@@ -78,16 +81,16 @@ Feature: Commodity contract management
     #### ── Product Details ──────────────────────────────────────────────
 
     Given user fills product details for test case "<TestCaseId>"
-    #When user fills sustainability details for test case "<TestCaseId>"
+    When user fills sustainability details for test case "<TestCaseId>"
     Then Verify step number "2" section "Product Details" displays the green completed icon
 
-    #### ── Delivery Terms ───────────────────────────────────────────────Missed validation need to add test4
+    #### ── Delivery Terms ───────────────────────────────────────────────
 
     When the user selects Incoterms "EXW,CIP,CPT,DAF,DDP,DDU,FCA" one by one and verifies "Place" is mandatory
 
-    #When user selects "@validatedeliveryTerms.portOfLoading" from the "Port Of Loading" dropdown in the "Delivery Terms" section
-    #When user selects "@validatedeliveryTerms.portOfDischarge" from the "Port Of Discharge" dropdown in the "Delivery Terms" section
-    #Then verify the validation message "Port Of Loading And Port Of Discharge Cannot Be Same" is displayed
+    When user selects "@validatedeliveryTerms.portOfLoading" from the "Port Of Loading" dropdown in the "Delivery Terms" section
+    When user selects "@validatedeliveryTerms.portOfDischarge" from the "Port Of Discharge" dropdown in the "Delivery Terms" section
+    Then verify the validation message "Port Of Loading And Port Of Discharge Cannot Be Same" is displayed
 
     When user selects "@deliveryTerms.incoTerms" from the "INCO Terms" dropdown in the "Delivery Terms" section
     When user enters "@deliveryTerms.place" in "Place" text field in the "Delivery Terms" section
@@ -95,7 +98,7 @@ Feature: Commodity contract management
     When user selects "@modify.portOfLoading" from the "Port Of Loading" dropdown in the "Delivery Terms" section
     When user enters "@deliveryTerms.polDescription" in "POL Description" text field in the "Delivery Terms" section
 
-    When user selects "@deliveryTerms.portOfDischarge" from the "Port Of Discharge" dropdown in the "Delivery Terms" section
+    When user selects "@deliveryTerms.portOfDischargeupdated" from the "Port Of Discharge" dropdown in the "Delivery Terms" section
     When user enters "@deliveryTerms.podDescription" in "POD Description" text field in the "Delivery Terms" section
     When user selects "@deliveryTerms.finalDestination" from the "Final Destination" dropdown in the "Delivery Terms" section
     When user selects "@deliveryTerms.weightTerms" from the "Weight Terms" dropdown in the "Delivery Terms" section
@@ -156,5 +159,5 @@ Feature: Commodity contract management
 
     Examples:
 
-      | TestCaseId | TestCaseDescription (No usage - only to outline each test case) |
-      | TC_CCM_001 | Basic Details and one product, Chrome, admin profile            |
+      | TestCaseId |
+      | TC_CCM_001 |

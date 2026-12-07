@@ -547,4 +547,12 @@ public class PlaywrightCommonWebElements {
         text.first().waitFor(new Locator.WaitForOptions().setTimeout(10_000));
     }
 
+    public void verifyDisabled(String fieldName) {
+        Locator element = page.locator("span.p-float-label")
+                .filter(new Locator.FilterOptions().setHasText(fieldName))
+                .locator("input");
+        assertThat(element).isDisabled();
+        highlightElementshade(element);
+    }
+
 }

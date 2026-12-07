@@ -7,6 +7,7 @@ import com.invensoft.automation.utils.Constants;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.PlaywrightException;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
 
 import java.math.BigDecimal;
@@ -186,19 +187,17 @@ public class CommodityContractManagement extends BasePage {
 
     // ---------- Sustainability Details ----------
     private Locator sustainabilityDialog() {
-        Locator dialog = page.getByRole(AriaRole.DIALOG,
-                new Page.GetByRoleOptions().setName(Pattern.compile("(?i).*Sustainability\\s+Details.*")));
-        if (dialog.count() == 0) {
-            dialog = page.locator(".p-dialog:visible").filter(new Locator.FilterOptions()
-                    .setHasText(Pattern.compile("(?i).*Sustainability\\s+Details.*")));
-        }
-        return dialog.last();
+        return page.locator("div[role='dialog']").filter(new Locator.FilterOptions()
+                .setHas(page.locator(".p-dialog-title").filter(new Locator.FilterOptions()
+                        .setHasText("Sustainability Details"))));
     }
 
-    private Locator sustainabilityGroup(Locator dlg, String group) {
-        return dlg.locator(".sd-grp").filter(new Locator.FilterOptions()
-                .setHasText(Pattern.compile("(?i).*" + Pattern.quote(group.trim()) + ".*")));
+    private Locator sustainabilityGroup(Locator dialog, String group) {
+        return dialog.locator(".sd-grp")
+                .filter(new Locator.FilterOptions().setHasText(group.trim()))
+                .first();
     }
+
     private Locator sustainabilityDetailRow(Locator dlg, String item) {
         return dlg.locator("table.xt-tbl tbody tr").filter(new Locator.FilterOptions()
                 .setHas(page.locator("td.c-cert").getByText(item, new Locator.GetByTextOptions().setExact(true))));
@@ -213,25 +212,28 @@ public class CommodityContractManagement extends BasePage {
 
     public void selectSustainabilityPill(String group, String value) {
         if (value == null || value.isBlank()) return;
+        String text = value.trim();
 
         Locator groupLocator = sustainabilityGroup(sustainabilityDialog(), group);
         assertThat(groupLocator).isVisible();
 
-        Locator pill = groupLocator.locator("button.sd-pill").filter(new Locator.FilterOptions()
-                .setHasText(Pattern.compile("(?i).*" + Pattern.quote(value.trim()) + ".*")));
+        Locator pills = groupLocator.locator("button.sd-pill");
+
+        // 1) visible text (case-insensitive substring)
+        Locator pill = pills.filter(new Locator.FilterOptions().setHasText(text));
+
+        // 2) fall back to the title attribute (case-insensitive substring)
         if (pill.count() == 0) {
-            pill = groupLocator.locator("button.sd-pill").filter(new Locator.FilterOptions()
-                    .setHas(page.locator("[title]").filter(new Locator.FilterOptions()
-                            .setHasText(Pattern.compile("(?i).*" + Pattern.quote(value.trim()) + ".*")))));
-        }
-        if (pill.count() == 0) {
-            String escaped = value.trim().replace("\\", "\\\\").replace("\"", "\\\"");
-            pill = groupLocator.locator("button.sd-pill[title=\"" + escaped + "\"]");
+            String escaped = text.replace("\\", "\\\\").replace("\"", "\\\"");
+            pill = groupLocator.locator("button.sd-pill[title*=\"" + escaped + "\" i]");
         }
 
         assertThat(pill).hasCount(1);
-        pill.first().scrollIntoViewIfNeeded();
-        if (!"true".equals(pill.first().getAttribute("aria-pressed"))) pill.first().click();
+        Locator target = pill.first();
+        target.scrollIntoViewIfNeeded();
+        if (!"true".equals(target.getAttribute("aria-pressed"))) {
+            target.click();
+        }
     }
 
     public void enterSustainabilityPremium(String item, String premium) {
@@ -251,10 +253,17 @@ public class CommodityContractManagement extends BasePage {
     }
 
     public void saveSustainabilityDetails() {
-        Locator dlg = sustainabilityDialog();
-        dlg.locator(".form-footer").getByRole(AriaRole.BUTTON,
-                new Locator.GetByRoleOptions().setName("Save").setExact(true)).click();
-        assertThat(dlg).isHidden();
+        Locator dialog = sustainabilityDialog();
+        assertThat(dialog).hasCount(1);
+
+        Locator save = dialog.locator("xbs-dcloud-btn-severity button.p-button")
+                .filter(new Locator.FilterOptions().setHasText("Save"));
+        assertThat(save).hasCount(1);
+        assertThat(save).isEnabled();
+        save.click();
+
+        assertThat(dialog).hasCount(0,
+                new LocatorAssertions.HasCountOptions().setTimeout(10_000));
     }
 
     public void fillSustainabilityDetails(int productIndex, SustainabilityDetail s) {

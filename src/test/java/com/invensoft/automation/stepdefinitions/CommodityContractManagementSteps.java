@@ -326,4 +326,9 @@ public class CommodityContractManagementSteps {
     public void verifyTheMessageIsDisplayed(String message) {
         pcw().verifyText(context.resolve(message));
     }
+
+    @Then("verify that {string} field is {string} by default in the {string} section")
+    public void verifyThatFieldIsByDefaultInTheSection(String fieldName, String arg1, String arg2) {
+        pcw().verifyDisabled(fieldName);
+    }
 }
