@@ -505,6 +505,12 @@ public class PlaywrightCommonWebElements {
                 page.screenshot(new Page.ScreenshotOptions()
                         .setPath(Paths.get("target/step-ok-" + sectionName.replaceAll("\\W+", "_") + ".png"))
                         .setFullPage(true));
+                Object invalid = page.evaluate("() => Array.from(document.querySelectorAll('.ng-invalid.ng-touched, .p-invalid'))" +
+                        ".filter(e => e.offsetParent !== null)" +
+                        ".map(e => (e.getAttribute('formcontrolname') || e.getAttribute('aria-label') || e.id || e.tagName)" +
+                        " + ' | label=' + ((e.closest('xbs-dcloud-dropdown, .field, div')?.innerText || '').split('\\n')[0])" +
+                        " + ' | value=' + (e.value || e.innerText || '').slice(0, 40))");
+                System.out.println("INVALID FIELDS: " + invalid);
                 throw new IllegalStateException("Step " + stepNumber + " '" + sectionName + "' never turned OK."
                         + " Nav HTML: " + (sectionNav.count() > 0 ? sectionNav.first().innerHTML() : "nav item not found")
                         + " | Invalid fields: " + page.locator(".ng-invalid.ng-touched:visible, .p-invalid:visible").count()
