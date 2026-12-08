@@ -136,7 +136,7 @@
     "createdMessage" : "CONTRACT CREATED SUCCESSFULLY.",
     "pendingStatus" : "Pending",
     "pendingMenuItems" : "Modify,Copy By Contract,Cancel",
-    "createdContractNumber" : "PO-2531"
+    "createdContractNumber" : "PO-2532"
   },
   "approval" : {
     "approveButton" : "Approve",

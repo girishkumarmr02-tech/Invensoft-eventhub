@@ -46,6 +46,16 @@ public class PlaywrightFactory {
         System.out.println("Initializing browser: " + browserName + " (headless=" + headless + ")");
 
         Page page = PlaywrightManager.start(browserName, headless);
+
+        Browser browser = page.context().browser();
+        if (browser != null) {
+            System.out.println("Browser name    : " + browser.browserType().name());
+            System.out.println("Browser version : " + browser.version());
+        } else {
+            // persistent context: no Browser object, so read it from the user agent
+            System.out.println("Browser info    : " + page.evaluate("navigator.userAgent"));
+        }
+
         try {
             page.navigate(prop.getProperty("url"));
         } catch (RuntimeException e) {

@@ -22,6 +22,7 @@ public class BaseTest {
         playwrightFactory = new PlaywrightFactory();
         prop = playwrightFactory.init_prop();
         page = playwrightFactory.initializeBrowser(prop);
+
         loginPage = new LoginPage(page);
         dashBoardPage = new DashBoardPage(page);
     }
