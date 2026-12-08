@@ -11,6 +11,7 @@ import com.invensoft.automation.utils.JsonDataWriter;
 import com.invensoft.automation.utils.PlaywrightCommonWebElements;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.TimeoutError;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.WaitForSelectorState;
 import io.cucumber.java.en.And;
@@ -26,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.regex.Pattern;
 
 import static com.invensoft.automation.utils.PlaywrightCommonWebElements.exactPattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -207,52 +209,42 @@ public class CommodityContractManagementSteps {
 
         Locator button;
         if (buttonName.equalsIgnoreCase("Close")) {
-            Locator dialog = page.locator(".p-dialog:visible").last();
-            button = dialog.getByRole(AriaRole.BUTTON,
-                    new Locator.GetByRoleOptions().setName("Close").setExact(true));
-
-            if (button.count() == 0) {
-                button = dialog.locator("button").filter(
-                        new Locator.FilterOptions().setHasText(exactPattern("Close")));
-            }
-
-            if (button.count() == 0) {
-                button = page.getByRole(AriaRole.BUTTON,
-                        new Page.GetByRoleOptions().setName("Close").setExact(true));
-            }
+            Locator dialogs = page.locator(".p-dialog:visible");
+            button = dialogs.getByRole(AriaRole.BUTTON,
+                    new Locator.GetByRoleOptions().setName(Pattern.compile("^\\s*close\\s*$", Pattern.CASE_INSENSITIVE)));
         } else {
             button = page.getByRole(AriaRole.BUTTON,
                     new Page.GetByRoleOptions().setName(buttonName).setExact(true));
         }
-
         Locator visibleButton = button.filter(new Locator.FilterOptions().setVisible(true)).last();
-        visibleButton.waitFor(new Locator.WaitForOptions()
-                .setState(WaitForSelectorState.VISIBLE)
-                .setTimeout(15000));
-        visibleButton.click();
 
-        Locator visibleDialog = page.locator(".p-dialog:visible").last();
-        visibleDialog.waitFor(new Locator.WaitForOptions()
-                .setState(WaitForSelectorState.VISIBLE)
-                .setTimeout(15000));
+        Pattern yesName = Pattern.compile("^\\s*" + Pattern.quote(yesButtonName) + "\\s*$", Pattern.CASE_INSENSITIVE);
+        Locator yes = page.locator(".p-dialog:visible, .p-confirm-dialog:visible, [role='alertdialog']:visible")
+                .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(yesName))
+                .filter(new Locator.FilterOptions().setVisible(true))
+                .last();
 
-        Locator yesButton = visibleDialog.getByRole(AriaRole.BUTTON,
-                new Locator.GetByRoleOptions().setName(yesButtonName).setExact(true));
-        if (yesButton.count() == 0) {
-            yesButton = visibleDialog.getByRole(AriaRole.BUTTON,
-                    new Locator.GetByRoleOptions().setName(yesButtonName).setExact(false));
-        }
-        if (yesButton.count() == 0) {
-            yesButton = visibleDialog.locator("button").filter(
-                    new Locator.FilterOptions().setHasText(exactPattern(yesButtonName)));
+        boolean shown = false;
+        for (int attempt = 1; attempt <= 3 && !shown; attempt++) {
+            visibleButton.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
+            visibleButton.click();
+            try {
+                yes.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(5000));
+                shown = true;
+            } catch (TimeoutError e) {
+                if (!visibleButton.isVisible()) break; // dialog closed with no confirm: not dirty, or a different flow
+            }
         }
 
-        Locator visibleYesButton = yesButton.filter(new Locator.FilterOptions().setVisible(true)).last();
+        if (!shown) {
+            page.screenshot(new Page.ScreenshotOptions().setPath(Paths.get("target/close-yes-failure.png")).setFullPage(true));
+            throw new IllegalStateException("No '" + yesButtonName + "' confirm after clicking " + buttonName
+                    + ". Dialogs: " + page.locator(".p-dialog:visible").allInnerTexts()
+                    + " | Toasts: " + page.locator(".p-toast-message:visible").allInnerTexts());
+        }
 
-        visibleYesButton.waitFor(new Locator.WaitForOptions()
-                .setState(WaitForSelectorState.VISIBLE)
-                .setTimeout(15000));
-        visibleYesButton.click();
+        yes.click();
+        yes.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
     }
 
     @When("user selects {string} from the {string} small dropdown in the {string} section")
