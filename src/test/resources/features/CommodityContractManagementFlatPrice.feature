@@ -155,7 +155,7 @@ Feature: Commodity contract management
     Then verify the "@contract.pendingMenuItems" menu items is displayed for "Contract No."
 
     When the user selects the "Purchase""checkbox" for the created Purchase Order
-    ## ═════════════════════════════════════════════════════════════════════════
+    ## ═════════════════════════════════════════════════════════════════════════cicd
     ## 🔄  MODIFY FLOW
     ## ═════════════════════════════════════════════════════════════════════════
 #    And select the "@modify.menuItem" menu item for the "Contract No."
