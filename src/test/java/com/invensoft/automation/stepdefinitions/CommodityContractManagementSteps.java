@@ -207,44 +207,39 @@ public class CommodityContractManagementSteps {
     public void clickOnAndButton(String buttonName, String yesButtonName) {
         Page page = PlaywrightManager.page();
 
-        Locator button;
-        if (buttonName.equalsIgnoreCase("Close")) {
-            Locator dialogs = page.locator(".p-dialog:visible");
-            button = dialogs.getByRole(AriaRole.BUTTON,
-                    new Locator.GetByRoleOptions().setName(Pattern.compile("^\\s*close\\s*$", Pattern.CASE_INSENSITIVE)));
-        } else {
-            button = page.getByRole(AriaRole.BUTTON,
-                    new Page.GetByRoleOptions().setName(buttonName).setExact(true));
-        }
-        Locator visibleButton = button.filter(new Locator.FilterOptions().setVisible(true)).last();
+        Locator confirm = page.locator("p-confirmdialog .p-dialog")
+                .filter(new Locator.FilterOptions().setVisible(true)).last();
 
-        Pattern yesName = Pattern.compile("^\\s*" + Pattern.quote(yesButtonName) + "\\s*$", Pattern.CASE_INSENSITIVE);
-        Locator yes = page.locator(".p-dialog:visible, .p-confirm-dialog:visible, [role='alertdialog']:visible")
-                .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(yesName))
-                .filter(new Locator.FilterOptions().setVisible(true))
-                .last();
-
-        boolean shown = false;
-        for (int attempt = 1; attempt <= 3 && !shown; attempt++) {
-            visibleButton.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
-            visibleButton.click();
-            try {
-                yes.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(5000));
-                shown = true;
-            } catch (TimeoutError e) {
-                if (!visibleButton.isVisible()) break; // dialog closed with no confirm: not dirty, or a different flow
-            }
+        // Click the first button only if a confirm isn't already open
+        if (!confirm.isVisible()) {
+            Locator scope = buttonName.equalsIgnoreCase("Close")
+                    ? page.locator(".p-dialog:visible")
+                    : page.locator("body");
+            Locator button = scope.getByRole(AriaRole.BUTTON,
+                            new Locator.GetByRoleOptions().setName(
+                                    Pattern.compile("^\\s*" + Pattern.quote(buttonName) + "\\s*$", Pattern.CASE_INSENSITIVE)))
+                    .filter(new Locator.FilterOptions().setVisible(true)).last();
+            button.click(new Locator.ClickOptions().setTimeout(15000));
         }
 
-        if (!shown) {
-            page.screenshot(new Page.ScreenshotOptions().setPath(Paths.get("target/close-yes-failure.png")).setFullPage(true));
-            throw new IllegalStateException("No '" + yesButtonName + "' confirm after clicking " + buttonName
-                    + ". Dialogs: " + page.locator(".p-dialog:visible").allInnerTexts()
-                    + " | Toasts: " + page.locator(".p-toast-message:visible").allInnerTexts());
+        confirm.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
+
+        Locator yes = confirm.locator("button.p-confirm-dialog-accept")
+                .or(confirm.getByRole(AriaRole.BUTTON,
+                        new Locator.GetByRoleOptions().setName(
+                                Pattern.compile(Pattern.quote(yesButtonName), Pattern.CASE_INSENSITIVE))))
+                .first();
+
+        try {
+            yes.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(10000));
+        } catch (TimeoutError e) {
+            page.screenshot(new Page.ScreenshotOptions().setPath(Paths.get("target/confirm-failure.png")).setFullPage(true));
+            throw new IllegalStateException("Confirm opened but no '" + yesButtonName + "' button. Confirm text: "
+                    + confirm.innerText() + " | Buttons: " + confirm.locator("button").allInnerTexts());
         }
 
         yes.click();
-        yes.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
+        confirm.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN).setTimeout(15000));
     }
 
     @When("user selects {string} from the {string} small dropdown in the {string} section")
