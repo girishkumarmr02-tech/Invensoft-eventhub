@@ -275,8 +275,6 @@ public class PlaywrightCommonWebElements {
             page.keyboard().press("Enter");
             return;
         }
-
-        exactOption.scrollIntoViewIfNeeded();
         exactOption.click();
     }
 
