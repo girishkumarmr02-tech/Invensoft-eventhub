@@ -27,70 +27,26 @@
     "withHoldingTaxStructure" : "WHT 1%"
   },
   "productDetails" : [ {
-    "product" : "AC A",
+    "product" : "AC A ",
     "units" : "200",
     "packing" : "50 Kg Jute Bags",
     "qty" : "3434",
-    "uom" : "",
+    "uom" : "Kg",
     "noOfLots" : "1000",
     "price" : "1220",
     "targetType" : "Arrival",
-    "targetDateRange" : "today - today+1",
+    "targetDateRange" : "today - today ",
     "tradeMonth" : "Sep-2027",
     "positionMonth" : "Oct-2029",
     "quality" : "quality test",
     "certificationPremium" : "UTZ",
     "sustainability" : {
       "certification" : "4C",
-      "certificationPremium" : "1",
+      "certificationPremium" : "21",
       "regulation" : "EUDR1",
-      "regulationPremium" : "2",
+      "regulationPremium" : "21",
       "valueAddition" : "Carbon Compliance",
-      "valueAdditionPremium" : "3"
-    }
-  }, {
-    "product" : "AP RAW",
-    "units" : "200",
-    "packing" : "50 Kg Jute Bags",
-    "qty" : "3434",
-    "uom" : "",
-    "noOfLots" : "1000",
-    "price" : "1220",
-    "targetType" : "Arrival",
-    "targetDateRange" : "today - today+1",
-    "tradeMonth" : "Sep-2027",
-    "positionMonth" : "Oct-2029",
-    "quality" : "quality test",
-    "certificationPremium" : "UTZ",
-    "sustainability" : {
-      "certification" : "4C",
-      "certificationPremium" : "1",
-      "regulation" : "EUDR1",
-      "regulationPremium" : "2",
-      "valueAddition" : "Carbon Compliance",
-      "valueAdditionPremium" : "3"
-    }
-  }, {
-    "product" : "AC RAW",
-    "units" : "200",
-    "packing" : "50 Kg Jute Bags",
-    "qty" : "3434",
-    "uom" : "",
-    "noOfLots" : "1000",
-    "price" : "1220",
-    "targetType" : "Arrival",
-    "targetDateRange" : "today - today+1",
-    "tradeMonth" : "Sep-2027",
-    "positionMonth" : "Oct-2029",
-    "quality" : "quality test",
-    "certificationPremium" : "UTZ",
-    "sustainability" : {
-      "certification" : "4C",
-      "certificationPremium" : "1",
-      "regulation" : "EUDR1",
-      "regulationPremium" : "2",
-      "valueAddition" : "Carbon Compliance",
-      "valueAdditionPremium" : "3"
+      "valueAdditionPremium" : "32"
     }
   } ],
   "commissionTypeSwitch" : [ {
@@ -180,8 +136,9 @@
     "createdMessage" : "CONTRACT CREATED SUCCESSFULLY.",
     "pendingStatus" : "Pending",
     "pendingMenuItems" : "Modify,Copy By Contract,Cancel",
-    "createdContractNumber" : "PO-2524"
-  }, "approval" : {
+    "createdContractNumber" : "PO-2531"
+  },
+  "approval" : {
     "approveButton" : "Approve",
     "approveIcon" : "check",
     "confirmationMessage" : "Are you sure that you want to proceed ?",
@@ -253,12 +210,17 @@
     "polDescription" : "Port of Santos, Sao Paulo, Brazil",
     "countryOfOrigin" : "China",
     "documentSet" : "CERTIFICATES REQUIRED FOR ECC",
-    "select" : [ "WEIGHT AND QUALITY CERTIFICATE", "HEALTH PHYTOSANITARY AND NON-RADIATION CERTIFICATES", "FUMIGATION CERTIFICATE" ],
-    "deselect" : [ "PREFERENTIAL ENTRY CERTIFICATE", "INSURANCE CERTIFICATE", "WEIGHT AND QUALITY CERTIFICATE" ],
+    "select" : "3/3 Original Bill of Lading and Copy of Non-Negotiable; Certificate of Origin; Fumigation Certificate; Health Phytosanitary and Non-Radiation Certificates; ICO Certificate of Origin; Insurance Certificate; Non-Radiation Certificate; Phytosanitary Certificate; Preferential Entry Certificate; Weight and Quality Certificate",
+    "deselect" : "Fumigation Certificate",
     "remarks" : "Amendment delivery should meet the agreed quality specifications and agreed delivery schedule.",
     "instructions" : "Amendment price confirmed with supplier; pending manager approval.",
     "internalRemarks" : "Amendment pack in 1 MT Big Bags and deliver to the designated warehouse.",
     "pendingStatus" : "Pending"
+  },
+  "remarksupdated" : {
+    "remarks" : "Updated delivery should meet the agreed quality specifications.",
+    "instructions" : "공급업체와 공급업체와 가격을 확정했으며, 관리자 승인을 기다리고 있습니다.",
+    "internalRemarks" : "Updated Pack in 1 MT Big Bags and deliver to the designated warehouse."
   },
   "secondAmendment" : {
     "menuItem" : "Amendment",
@@ -276,35 +238,34 @@
     "pendingStatus" : "Pending",
     "approvedStatus" : "Approved"
   },
-  "productDetails" : [ {
-    "product" : "AC A ",
-    "units" : "200",
-    "packing" : "50 Kg Jute Bags",
-    "qty" : "3434",
-    "uom" : "Kg",
-    "noOfLots" : "1000",
-    "price" : "1220",
-    "targetType" : "Arrival",
-    "targetDateRange" : "today - today ",
-    "tradeMonth" : "Sep-2027",
-    "positionMonth" : "Oct-2029",
-    "quality" : "quality test",
-    "certificationPremium" : "UTZ",
-    "premiumAmount" : "21"
-  } ],
-  "commissionDetails" : [ {
-    "agentBroker" : "Agent (dcsza)",
-    "refNo" : "REF-1001",
-    "type" : "Value",
-    "value" : "2.5",
-    "valueUnit" : "EUR/Kg"
-  } ],
-  "commissionDetailsValidation" : [ {
-    "agentBroker" : "Agent (dcsza)",
-    "refNo" : "REF-1001",
-    "type1" : "Flat Amount",
-    "type2" : "Value",
-    "value" : "1.5"
+  "commissionTypeSwitchValidation" : [ {
+    "commissionAgentBroker" : "BRACKENRIDGE TRADE AGENCY (BTA-CP-046) - BTA-CP-046 (BTA-CP-046)",
+    "refNo" : "12",
+    "flatAmount" : {
+      "value" : "12",
+      "currency" : "INR"
+    },
+    "percentage" : {
+      "value" : "15"
+    },
+    "value" : {
+      "value" : "12",
+      "valueUnit" : "INR/MT"
+    }
+  }, {
+    "commissionAgentBroker" : "COPPERFIELD TRADE REPRESENTATIVES (CTR-CP-035) - CTR-CP-035 (CTR-CP-035)",
+    "refNo" : "12",
+    "flatAmount" : {
+      "value" : "12",
+      "currency" : "INR"
+    },
+    "percentage" : {
+      "value" : "15"
+    },
+    "value" : {
+      "value" : "12",
+      "valueUnit" : "INR/MT"
+    }
   } ],
   "contractAmendment" : {
     "amendedMessage" : "CONTRACT AMENDED SUCCESSFULLY.",

@@ -3,11 +3,8 @@ package com.invensoft.automation.models;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.invensoft.automation.exceptions.TestDataException;
-import com.invensoft.automation.models.CommissionDetail;
-import com.invensoft.automation.models.ProductDetail;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -25,7 +22,14 @@ public record CommodityContractTestData(
         Map<String, String> contract,
         Map<String, String> runtime,
         Map<String, String> modify,
+        Map<String, String> approval,
+        Map<String, String> amendment,
+        Map<String, String> remarksupdated,
+        Map<String, String> secondAmendment,
+        Map<String, String> contractAmendment,
+        Map<String, String> copyByContract,
         List<Map<String, Object>> commissionTypeSwitch,
+        List<Map<String, Object>> commissionTypeSwitchValidation,
         List<ProductDetail> productDetails,
         List<CommissionDetail> commissionDetails,
         Map<String, String> commissionDetailsValidation) implements TestData {
@@ -70,6 +74,13 @@ public record CommodityContractTestData(
             case "supplementaryTerms" -> supplementaryTermsValues();
             case "productDetails" -> firstProductValues();
             case "commissionDetails" -> firstCommissionValues();
+            case "approval" -> approval;
+            case "amendment" -> amendment;
+            case "secondAmendment" -> secondAmendment;
+            case "contractAmendment" -> contractAmendment;
+            case "copyByContract" -> copyByContract;
+            case "remarksupdated" -> remarksupdated;
+            case "amendmentProductDetails" -> firstProductValues();
             case "documents" -> documents == null || documents.get("documentSet") == null
                     ? Map.of() : Map.of("documentSet", String.valueOf(documents.get("documentSet")));
             default -> throw new TestDataException("Unknown CCM data section: " + name);

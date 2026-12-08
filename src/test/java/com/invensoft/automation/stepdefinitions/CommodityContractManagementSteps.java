@@ -100,7 +100,7 @@ public class CommodityContractManagementSteps {
 
         for (String section : List.of("basicDetails", "productDetails", "commissionDetails",
                 "commissionTypeSwitch", "supplementaryTerms", "deliveryTerms", "validatedeliveryTerms", "documents", "remarks", "contract", "runtime", "modify",
-                "commissionDetailsValidation")) {
+                "commissionDetailsValidation","approval","modify","amendment","secondAmendment","productDetails","commissionDetails","commissionDetailsValidation","contractAmendment","copyByContract")) {
             context.put(section, testData.module(section));
         }
 

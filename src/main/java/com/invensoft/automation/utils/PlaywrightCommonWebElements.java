@@ -556,7 +556,7 @@ public class PlaywrightCommonWebElements {
         String expected = value.trim();
         Locator message = page.getByText(expected, new Page.GetByTextOptions().setExact(false)).first();
         assertThat(message).isVisible();
-        highlightElementlightblue(message.first());
+        highlightElementgreen(message.first());
     }
 
     public void verifyDisabled(String fieldName) {
