@@ -43,7 +43,7 @@ Feature: Commodity contract management
 
     And Click on "Close" and "yes" button
 
-    #### ── Basic Details ───────────────────────────────────────────────cicd
+    #### ── Basic Details ───────────────────────────────────────────────ci
 
     When clicks on "Create" icon on the "Commodity Contract Management" dashboard
 
