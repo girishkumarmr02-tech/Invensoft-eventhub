@@ -202,38 +202,54 @@ public class CommodityContractManagementSteps {
         String value = context.resolve(testDataKey);
         pcw().enterTextInSectionField(sectionName, fieldName, value);
     }
-
     @And("Click on {string} and {string} button")
     public void clickOnAndButton(String buttonName, String yesButtonName) {
         Page page = PlaywrightManager.page();
-        Pattern btnName = Pattern.compile("^\\s*" + Pattern.quote(buttonName) + "\\s*$", Pattern.CASE_INSENSITIVE);
 
-        Locator confirm = page.locator("p-confirmdialog .p-dialog:visible").last();
+        Locator button;
+        if (buttonName.equalsIgnoreCase("Close")) {
+            Locator dialog = page.locator(".p-dialog:visible").last();
+            button = dialog.getByRole(AriaRole.BUTTON,
+                    new Locator.GetByRoleOptions().setName("Close").setExact(true));
 
-        if (!confirm.isVisible()) {
-            // dialog-scoped first, then page-level (restores your original fallback)
-            Locator button = page.locator(".p-dialog:visible")
-                    .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(btnName))
-                    .or(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(btnName)))
-                    .filter(new Locator.FilterOptions().setVisible(true))
-                    .last();
-            try {
-                button.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
-            } catch (TimeoutError e) {
-                dumpState(page, "no-" + buttonName);
-                throw new IllegalStateException("'" + buttonName + "' button not found. " + stateSummary(page));
+            if (button.count() == 0) {
+                button = dialog.locator("button").filter(
+                        new Locator.FilterOptions().setHasText(exactPattern("Close")));
             }
-            button.click(new Locator.ClickOptions().setTimeout(15000));
+
+            if (button.count() == 0) {
+                button = page.getByRole(AriaRole.BUTTON,
+                        new Page.GetByRoleOptions().setName("Close").setExact(true));
+            }
+        } else {
+            button = page.getByRole(AriaRole.BUTTON,
+                    new Page.GetByRoleOptions().setName(buttonName).setExact(true));
         }
 
-        confirm.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
+        Locator visibleButton = button.filter(new Locator.FilterOptions().setVisible(true)).last();
+        visibleButton.waitFor(new Locator.WaitForOptions()
+                .setState(WaitForSelectorState.VISIBLE)
+                .setTimeout(15000));
+        visibleButton.click();
 
-        Locator yes = confirm.locator("button.p-confirm-dialog-accept")
-                .or(confirm.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions()
-                        .setName(Pattern.compile(Pattern.quote(yesButtonName), Pattern.CASE_INSENSITIVE))))
-                .first();
-        yes.click(new Locator.ClickOptions().setTimeout(15000));
-        confirm.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN).setTimeout(15000));
+// Confirm dialog: PrimeNG p-confirmdialog renders inside .xbs-confirm-mask
+        Locator confirmMask = page.locator(".xbs-confirm-mask").last();
+        confirmMask.waitFor(new Locator.WaitForOptions()
+                .setState(WaitForSelectorState.VISIBLE)
+                .setTimeout(15000));
+
+// Match by button role + exact accessible name, no regex needed
+        Locator yes = confirmMask.getByRole(AriaRole.BUTTON,
+                new Locator.GetByRoleOptions().setName(yesButtonName).setExact(true));
+
+        yes.waitFor(new Locator.WaitForOptions()
+                .setState(WaitForSelectorState.VISIBLE)
+                .setTimeout(10000));
+        yes.click();
+
+        confirmMask.waitFor(new Locator.WaitForOptions()
+                .setState(WaitForSelectorState.HIDDEN)
+                .setTimeout(15000));
     }
 
     private String stateSummary(Page page) {

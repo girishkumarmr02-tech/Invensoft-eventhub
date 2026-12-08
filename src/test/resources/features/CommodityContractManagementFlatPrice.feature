@@ -41,7 +41,7 @@ Feature: Commodity contract management
     Then Verify step number "2" section "Product Details" displays the mandatory red badge
     Then Verify step number "3" section "Delivery Terms" displays the mandatory red badge
 
-    And Click on "Close" and "yes" button
+    And Click on "Close" and "Yes" button
 
     #### ── Basic Details ───────────────────────────────────────────────ci
 

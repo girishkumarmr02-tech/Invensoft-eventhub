@@ -180,7 +180,7 @@
     "createdMessage" : "CONTRACT CREATED SUCCESSFULLY.",
     "pendingStatus" : "Pending",
     "pendingMenuItems" : "Modify,Copy By Contract,Cancel",
-    "createdContractNumber" : "PO-2521"
+    "createdContractNumber" : "PO-2524"
   },
   "runtime" : {
     "contractNumber" : ""
