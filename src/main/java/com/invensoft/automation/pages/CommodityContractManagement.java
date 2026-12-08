@@ -164,8 +164,13 @@ public class CommodityContractManagement extends BasePage {
         Locator productRow = productTable().locator("tr.pd-row").nth(index);
         Locator detailRow  = productTable().locator("tr.pd-detail").nth(index);
 
+        assertThat(productRow).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10_000));
+        assertThat(detailRow).hasCount(1,
+                new LocatorAssertions.HasCountOptions().setTimeout(10_000));
+
         // guard: make sure the detail row is open (unverified for newly added rows)
         if (!detailRow.isVisible()) productRow.locator("button.pd-tg").click();
+        assertThat(detailRow).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10_000));
 
         selectRowCombo(productRow, 0, product.product());
         fillRowSpinner(productRow, 0, product.units());
@@ -293,11 +298,16 @@ public class CommodityContractManagement extends BasePage {
 
     private void selectRowCombo(Locator row, int index, String value) {
         if (value == null || value.isBlank()) return;
-        row.getByRole(AriaRole.COMBOBOX).nth(index).click();
+
+        Locator combo = row.getByRole(AriaRole.COMBOBOX).nth(index);
+        assertThat(combo).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10_000));
+        combo.click();
 
         Locator exact = page.getByRole(AriaRole.OPTION, new Page.GetByRoleOptions().setName(value.trim()).setExact(true));
         Locator contains = page.getByRole(AriaRole.OPTION, new Page.GetByRoleOptions().setName(value.trim()));
-        (exact.count() > 0 ? exact : contains).first().click();
+        Locator selected = exact.count() > 0 ? exact : contains;
+        assertThat(selected.first()).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10_000));
+        selected.first().click();
     }
 
     private void fillRowSpinner(Locator row, int index, String value) {
@@ -355,11 +365,18 @@ public class CommodityContractManagement extends BasePage {
     }
 
     public void addProduct() {
+        int before = productTable().locator("tr.pd-row").count();
         Locator addProductButton = page.getByRole(
                 AriaRole.BUTTON,
                 new Page.GetByRoleOptions()
                         .setName("Add Product"));
         addProductButton.click();
+        assertThat(productTable().locator("tr.pd-row"))
+                .hasCount(before + 1,
+                        new LocatorAssertions.HasCountOptions().setTimeout(10_000));
+        assertThat(productTable().locator("tr.pd-detail"))
+                .hasCount(before + 1,
+                        new LocatorAssertions.HasCountOptions().setTimeout(10_000));
     }
 
     private Locator commissionRows() {

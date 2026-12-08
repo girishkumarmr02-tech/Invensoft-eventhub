@@ -17,7 +17,7 @@ jobs:
     env:
       XBS_ENV: qa
       XBS_BROWSER: chromium
-      XBS_HEADLESS: true
+      XBS_HEADLESS: false
       XBS_KEEP_BROWSER_OPEN: never
       XBS_USERNAME: ${{ secrets.XBS_USERNAME }}
       XBS_PASSWORD: ${{ secrets.XBS_PASSWORD }}

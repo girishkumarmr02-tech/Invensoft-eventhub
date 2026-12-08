@@ -2,6 +2,7 @@ package com.invensoft.automation.context;
 
 import com.invensoft.automation.exceptions.TestDataException;
 import com.invensoft.automation.models.TestData;
+import com.invensoft.automation.models.TestDataModule;
 import io.cucumber.java.Scenario;
 
 import java.util.HashMap;
@@ -72,5 +73,17 @@ public class ScenarioContext {
                     + dataByModule.keySet() + ". Run the step: test data \"<TestCaseId>\" is loaded");
         }
         return data;
+    }
+
+    public void set(String module, String field, String value) {
+        TestData data = require(module);
+        if (data instanceof TestDataModule moduleData) {
+            Map<String, String> updatedValues = new java.util.LinkedHashMap<>(moduleData.values());
+            updatedValues.put(field, value);
+            dataByModule.put(module, new TestDataModule(moduleData.testCaseId(), updatedValues));
+            return;
+        }
+        throw new TestDataException("Cannot set runtime field '" + field + "' for module '" + module
+                + "': " + data.getClass().getSimpleName() + " is not a mutable TestDataModule");
     }
 }

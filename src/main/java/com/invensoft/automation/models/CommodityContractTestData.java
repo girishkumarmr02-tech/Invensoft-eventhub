@@ -1,10 +1,13 @@
 package com.invensoft.automation.models;
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.invensoft.automation.exceptions.TestDataException;
 import com.invensoft.automation.models.CommissionDetail;
 import com.invensoft.automation.models.ProductDetail;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -20,6 +23,7 @@ public record CommodityContractTestData(
         List<Map<String, String>> supplementaryTerms,
         Map<String, String> remarks,
         Map<String, String> contract,
+        Map<String, String> runtime,
         Map<String, String> modify,
         List<Map<String, Object>> commissionTypeSwitch,
         List<ProductDetail> productDetails,
@@ -59,6 +63,7 @@ public record CommodityContractTestData(
             case "validatedeliveryTerms" -> validatedeliveryTerms;
             case "remarks" -> remarks;
             case "contract" -> contract;
+            case "runtime" -> runtime;
             case "modify" -> modify;
             case "commissionTypeSwitch" -> commissionTypeSwitchValues();
             case "commissionDetailsValidation" -> commissionDetailsValidation;
@@ -186,6 +191,5 @@ public record CommodityContractTestData(
         Object value = map.get(key);
         return value == null ? null : String.valueOf(value);
     }
-
 
 }

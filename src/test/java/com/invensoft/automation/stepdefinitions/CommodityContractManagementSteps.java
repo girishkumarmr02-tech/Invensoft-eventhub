@@ -6,6 +6,8 @@ import com.invensoft.automation.context.ScenarioContext;
 import com.invensoft.automation.data.TestDataRepository;
 import com.invensoft.automation.driver.PlaywrightManager;
 import com.invensoft.automation.pages.CommodityContractManagement;
+import com.invensoft.automation.utils.DataPath;
+import com.invensoft.automation.utils.JsonDataWriter;
 import com.invensoft.automation.utils.PlaywrightCommonWebElements;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
@@ -22,6 +24,8 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import static com.invensoft.automation.utils.PlaywrightCommonWebElements.exactPattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -29,15 +33,61 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 /** Cucumber glue for every step in CommodityContractManagementFlatPrice.feature. */
 public class CommodityContractManagementSteps {
 
+    private String createdContractNumber;
     private static final String MODULE = "commodityContractManagementFlatPrice";
+    private static final Path TEST_DATA_FILE = Paths.get(
+            "src", "test", "resources", "testdata",
+            "commodity-contract-management-flat-price",
+            "commodityContractManagementFlatPriceData.json");
+
     private final ScenarioContext context;
     private CommodityContractManagement page;
-    private String createdContractNumber;
     private PlaywrightCommonWebElements pcw;
 
 
+    @Then("search for the created {string} by {string}")
+    public void searchCreated(String entity, String searchBy) {
+        if (!"ContractNumber".equalsIgnoreCase(searchBy.trim())) {
+            throw new IllegalArgumentException("Unsupported search field '" + searchBy
+                    + "'. Use ContractNumber.");
+        }
+
+        String value = context.resolve("@contract.createdContractNumber");
+        if (value == null || value.isBlank() || value.equalsIgnoreCase("ContractNumber")) {
+            throw new IllegalStateException("No captured contract number is available in context");
+        }
+
+        pcw().searchContract(value);
+    }
+
+    @When("the user selects the {string}{string} for the created Purchase Order")
+    public void theUserSelectsTheForTheCreatedPurchaseOrder(String label, String control) {
+        Assert.assertEquals(label, "Purchase");
+        Assert.assertEquals(control, "checkbox");
+        pcw().selectPurchaseOrder(createdContractNumber);              // control = "checkbox" (kept for readabilit
+    }
+
+    private static final class CaptureGuard {
+        private static boolean isAllowed(String section) {
+            String allowed = ConfigReader.instance().get("capture.allowedSections", "");
+            return Arrays.stream(allowed.split(","))
+                    .map(String::trim)
+                    .filter(value -> !value.isBlank())
+                    .anyMatch(section::equals);
+        }
+
+        private static void requireAllowed(String section) {
+            if (!isAllowed(section)) {
+                throw new IllegalArgumentException("Section '" + section
+                        + "' is not in capture.allowedSections");
+            }
+        }
+    }
+
+
     public CommodityContractManagementSteps(ScenarioContext context) {
-        this.context = context; }
+        this.context = context;
+    }
 
     @Given("CCM test data {string} is loaded")
     public void loadTestData(String testCaseId) {
@@ -47,7 +97,7 @@ public class CommodityContractManagementSteps {
         context.put(MODULE, testData);
 
         for (String section : List.of("basicDetails", "productDetails", "commissionDetails",
-                "commissionTypeSwitch", "supplementaryTerms", "deliveryTerms", "validatedeliveryTerms", "documents", "remarks", "contract", "modify",
+                "commissionTypeSwitch", "supplementaryTerms", "deliveryTerms", "validatedeliveryTerms", "documents", "remarks", "contract", "runtime", "modify",
                 "commissionDetailsValidation")) {
             context.put(section, testData.module(section));
         }
@@ -136,7 +186,7 @@ public class CommodityContractManagementSteps {
     public void userSelectsFromTheDropdownInTheSection(String testDataKey, String dropdownName, String sectionName) {
         String optionValue = context.resolve(testDataKey);
         pcw().selectDropdownValue(sectionName, dropdownName, optionValue);
-        }
+    }
 
     @When("User selects {string} from the {string} small dropdown in the {string} section")
     public void userSelectsFromSmallDropdown(String testDataKey, String field, String section) {
@@ -144,6 +194,7 @@ public class CommodityContractManagementSteps {
         pcw().selectSmallDropdown(section, field, resolvedOption);
 
     }
+
     @When("user enters {string} in {string} text field in the {string} section")
     public void userEntersInTextFieldInTheSection(String testDataKey, String fieldName, String sectionName) {
         String value = context.resolve(testDataKey);
@@ -224,18 +275,18 @@ public class CommodityContractManagementSteps {
 
     @Given("user fills product details for test case {string}")
     public void userFillsProductDetailsForTestCase(String testCaseId) {
-            List<ProductDetail> products = data(testCaseId).productDetails();
-            for (int i = 0; i < products.size(); i++) {
-                if (i > 0) {
-                    ccm().addProduct();
-                }
-                ccm().fillProduct(products.get(i), i);
+        List<ProductDetail> products = data(testCaseId).productDetails();
+        for (int i = 0; i < products.size(); i++) {
+            if (i > 0) {
+                ccm().addProduct();
             }
+            ccm().fillProduct(products.get(i), i);
         }
+    }
 
     @When("user fills sustainability details for test case {string}")
     public void userFillsSustainabilityDetails(String testCaseId) {
-                List<ProductDetail> products = data(testCaseId).productDetails();
+        List<ProductDetail> products = data(testCaseId).productDetails();
         for (int i = 0; i < products.size(); i++) {
             SustainabilityDetail sustainability = products.get(i).sustainability();
             if (sustainability != null) {
@@ -289,6 +340,7 @@ public class CommodityContractManagementSteps {
     public void userClickOnPageButton(String buttonName) {
         pcw().clickOnPageButton(buttonName);
     }
+
     @When("the user selects the checkboxes listed in test data {string} under {string}")
     public void theUserSelectsTheCheckboxesListedInTestDataUnder(String testDataPath, String groupName) {
         pcw().clickDocumentsButton("Select All");
@@ -322,13 +374,42 @@ public class CommodityContractManagementSteps {
         pcw().verifyText(context.resolve(message));
     }
 
-    @And("verify the message {string} is displayed")
-    public void verifyTheMessageIsDisplayed(String message) {
-        pcw().verifyText(context.resolve(message));
-    }
 
     @Then("verify that {string} field is {string} by default in the {string} section")
     public void verifyThatFieldIsByDefaultInTheSection(String fieldName, String arg1, String arg2) {
         pcw().verifyDisabled(fieldName);
+    }
+
+    @Then("Verify the message {string} is displayed")
+    public void verifyTheMessageIsDisplayed(String arg0) {
+        pcw().verifyText(context.resolve(arg0));
+    }
+
+    @Then("user captures the {string} for test case {string}")
+    public void userCapturesForTestCase(String target, String testCaseId) {
+        String[] path = DataPath.parse(target);
+        CaptureGuard.requireAllowed(path[0]);
+
+        // Clear stale JSON first so an interrupted capture cannot leave the previous run's value.
+        JsonDataWriter.writeValue(TEST_DATA_FILE, testCaseId, path, "");
+
+        String value = pcw().getLatestGridValue("contractNo");
+        Assert.assertNotNull(value, "Captured contract number must not be null");
+        Assert.assertFalse(value.isBlank(), "Captured contract number must not be blank");
+
+        context.set(path[0], path[1], value);
+        JsonDataWriter.writeValue(TEST_DATA_FILE, testCaseId, path, value);
+    }
+
+    @And("verify {string} is in {string} status")
+    public void verifyIsInStatus(String arg0, String arg1) {
+        pcw().verifyText(context.resolve(arg1));
+
+    }
+
+    @Then("verify the {string} menu items is displayed for {string}")
+    public void verifyRowMenu(String menuItems, String field) {
+        pcw().openRowMenuOfFirstRecord(field);
+        pcw().verifyMenuItems(context.resolve(menuItems));
     }
 }

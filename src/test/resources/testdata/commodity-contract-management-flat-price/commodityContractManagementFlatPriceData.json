@@ -1,216 +1,192 @@
-[
-  {
-    "testCaseId": "TC_CCM_001",
-    "description": "Basic Details and one product, flat price",
-    "login": {
-      "loggedInUser": "ABC"
-    },
-    "basicDetails": {
-      "class": "Coffee Farmer Purchase Contract",
-      "pricing": "FLAT PRICE",
-      "billingLocation": "Mys Shipping Loc 1 with Weighbridge (MSL1)",
-      "shippingLocation": "Mys Shipping Loc 1 with Weighbridge (MSL1)",
-      "season": "Season 2026 - 2027",
-      "counterparty": "AMBERLEAF COFFEE TRADERS LTD (AMB-CP-001) - ACS-001 (ACS-001)",
-      "shipper": "AMBERLEAF COFFEE TRADERS LTD (AMB-CP-001) - ACS-001 (ACS-001)",
-      "cpRef1": "SUP-2026-00125",
-      "cpRef2": "PO-ABC-4587",
-      "exchangeLondonRobusta": "LONDON - ROBUSTA",
-      "exchangeLondonPriceCurrencyUom": "USD/MT",
-      "exchangeNewYork": "NEW YORK - ARABICA",
-      "exchangeNewYorkPriceCurrencyUom": "USC/LB",
-      "fixationBy": "SELLER'S CALL",
-      "fixationTerms": "Prior to 1st Notice Day",
-      "invoiceCurrency": "EUR",
-      "paymentTerms": "IMMEDIATE",
-      "paymentTermsDescription": "---Advance payment: 100% payment required before order processing or service commencement.",
-      "taxStructure": "GST 18%",
-      "withHoldingTaxStructure": "WHT 1%"
-    },
-    "productDetails": [
-      {
-        "product": "AC A",
-        "units": "200",
-        "packing": "50 Kg Jute Bags",
-        "qty": "3434",
-        "uom": "",
-        "noOfLots": "1000",
-        "price": "1220",
-        "targetType": "Arrival",
-        "targetDateRange": "today - today+1",
-        "tradeMonth": "Sep-2027",
-        "positionMonth": "Oct-2029",
-        "quality": "quality test",
-        "certificationPremium": "UTZ",
-
-        "sustainability": {
-          "certification": "4C",
-          "certificationPremium": "1",
-          "regulation": "EUDR1",
-          "regulationPremium": "2",
-          "valueAddition": "Carbon Compliance",
-          "valueAdditionPremium": "3"
-        }
-      },
-      {
-        "product": "AP RAW",
-        "units": "200",
-        "packing": "50 Kg Jute Bags",
-        "qty": "3434",
-        "uom": "",
-        "noOfLots": "1000",
-        "price": "1220",
-        "targetType": "Arrival",
-        "targetDateRange": "today - today+1",
-        "tradeMonth": "Sep-2027",
-        "positionMonth": "Oct-2029",
-        "quality": "quality test",
-        "certificationPremium": "UTZ",
-
-        "sustainability": {
-          "certification": "4C",
-          "certificationPremium": "1",
-          "regulation": "EUDR1",
-          "regulationPremium": "2",
-          "valueAddition": "Carbon Compliance",
-          "valueAdditionPremium": "3"
-        }
-      },{
-        "product": "AC RAW",
-        "units": "200",
-        "packing": "50 Kg Jute Bags",
-        "qty": "3434",
-        "uom": "",
-        "noOfLots": "1000",
-        "price": "1220",
-        "targetType": "Arrival",
-        "targetDateRange": "today - today+1",
-        "tradeMonth": "Sep-2027",
-        "positionMonth": "Oct-2029",
-        "quality": "quality test",
-        "certificationPremium": "UTZ",
-
-        "sustainability": {
-          "certification": "4C",
-          "certificationPremium": "1",
-          "regulation": "EUDR1",
-          "regulationPremium": "2",
-          "valueAddition": "Carbon Compliance",
-          "valueAdditionPremium": "3"
-        }
-      }
-    ],
-    "commissionTypeSwitch": [
-      {
-        "commissionAgentBroker": "BRACKENRIDGE TRADE AGENCY (BTA-CP-046) - BTA-CP-046 (BTA-CP-046)",
-        "refNo": "12",
-        "flatAmount": {
-          "value": "12",
-          "currency": "INR"
-        },
-        "percentage": {
-          "value": "15"
-        },
-        "value": {
-          "value": "12",
-          "valueUnit": "INR/MT"
-        }
-      },
-      {
-        "commissionAgentBroker": "COPPERFIELD TRADE REPRESENTATIVES (CTR-CP-035) - CTR-CP-035 (CTR-CP-035)",
-        "refNo": "12",
-        "flatAmount": {
-          "value": "12",
-          "currency": "INR"
-        },
-        "percentage": {
-          "value": "15"
-        },
-        "value": {
-          "value": "12",
-          "valueUnit": "INR/MT"
-        }
-      },
-        {
-          "commissionAgentBroker": "LIONSGATE PROCUREMENT AGENCY (LPA-CP-033) - LPA-CP-033 (LPA-CP-033)",
-          "refNo": "12",
-          "flatAmount": {
-            "value": "12",
-            "currency": "INR"
-          },
-          "percentage": {
-            "value": "15"
-          },
-          "value": {
-            "value": "12",
-            "valueUnit": "INR/MT"
-          }
-      }
-    ],
-    "deliveryTerms": {
-      "incoTerms": "DWH",
-      "weightTerms": "Re Weights",
-      "place": "Uganda",
-      "podDescription": "Nhava Sheva Port, Maharashtra, India",
-      "arbitration": "Hamburg",
-      "basisOfSale": "SAS - Repeat",
-      "finalDestination": "Busan",
-      "portOfLoading": "Busan",
-      "portOfDischarge": "Busan",
-      "portOfDischargeupdated": "Hamburg",
-      "termsAndConditions": "The goods must meet the agreed quality.",
-      "polDescription": "Port of Santos, Sao Paulo, Brazil",
-      "countryOfOrigin": "China"
-    },
-    "validatedeliveryTerms": {
-      "portOfDischarge": "Busan",
-      "portOfLoading": "Busan"
-    },
-    "documents": {
-      "documentSet": "CERTIFICATES REQUIRED FOR ECC",
-      "select": [
-        "3/3 Original Bill of Lading and Copy of Non-Negotiable",
-        "Certificate of Origin",
-        "Fumigation Certificate",
-        "Health Phytosanitary and Non-Radiation Certificates",
-        "ICO Certificate of Origin",
-        "Insurance Certificate",
-        "Non-Radiation Certificate",
-        "Phytosanitary Certificate",
-        "Preferential Entry Certificate",
-        "Weight and Quality Certificate"
-      ],
-      "deselect": [
-        "Fumigation Certificate"
-      ]
-    },
-    "supplementaryTerms": [
-      {
-        "supplementaryTerm1": "Hello_World42! café naïve Ωmega Русский हिन्दी 日本語 العربية €100 — test@Example.com \uD83D\uDE80 [A-Z] {x: 3.14} ©2026 #MixedCase\\tspaces",
-        "supplementaryTerm2": "@#$%^Hello_World42! café naïve Ωmega Русский हिन्दी 日本語 العربية €100 — test@Example.com \uD83D\uDE80 [A-Z] {x: 3.14} ©2026 #MixedCase\\tspaces",
-        "supplementaryTerm3": "日本語Hello_World42! café naïve Ωmega Русский हिन्दी 日本語 العربية €100 — test@Example.com \uD83D\uDE80 [A-Z] {x: 3.14} ©2026 #MixedCase\\tspaces",
-        "supplementaryTerm4": "The buyer may inspect the goods at the agreed inspection point before acceptance.",
-        "supplementaryTerm5": "The seller shall notify the buyer promptly of any expected delay to shipment or delivery.",
-        "supplementaryTerm6": "Each party shall notify the other promptly of any event that may prevent or delay performance of this contract.",
-        "supplementaryTerm7": "Any change to the quantity, specifications, or delivery schedule must be agreed in writing by both parties.",
-        "supplementaryTerm8": "The buyer shall report any visible shortage or damage within five business days of delivery.",
-        "supplementaryTerm9": "Each party shall keep confidential any non-public commercial information received from the other party.",
-        "supplementaryTerm10": "This contract may be amended only in writing by authorized representatives of both parties."
-      }
-    ],
-    "remarks": {
-      "remarks": "Delivery should meet the agreed quality specifications.",
-      "instructions": "공급업체와 가격을 확정했으며, 관리자 승인을 기다리고 있습니다.",
-      "internalRemarks": "Pack in 1 MT Big Bags and deliver to the designated warehouse."
-    },
-    "contract": {
-      "createdMessage": "CONTRACT CREATED SUCCESSFULLY.",
-      "pendingStatus": "Pending",
-      "pendingMenuItems": "Modify,Copy By Contract,Cancel"
-    },
-    "modify": {
-      "portOfLoading": "Geneva",
-      "portOfDischarge": "Houston"
+[ {
+  "testCaseId" : "TC_CCM_001",
+  "description" : "Basic Details and one product, flat price",
+  "login" : {
+    "loggedInUser" : "ABC"
+  },
+  "basicDetails" : {
+    "class" : "Coffee Farmer Purchase Contract",
+    "pricing" : "FLAT PRICE",
+    "billingLocation" : "Mys Shipping Loc 1 with Weighbridge (MSL1)",
+    "shippingLocation" : "Mys Shipping Loc 1 with Weighbridge (MSL1)",
+    "season" : "Season 2026 - 2027",
+    "counterparty" : "AMBERLEAF COFFEE TRADERS LTD (AMB-CP-001) - ACS-001 (ACS-001)",
+    "shipper" : "AMBERLEAF COFFEE TRADERS LTD (AMB-CP-001) - ACS-001 (ACS-001)",
+    "cpRef1" : "SUP-2026-00125",
+    "cpRef2" : "PO-ABC-4587",
+    "exchangeLondonRobusta" : "LONDON - ROBUSTA",
+    "exchangeLondonPriceCurrencyUom" : "USD/MT",
+    "exchangeNewYork" : "NEW YORK - ARABICA",
+    "exchangeNewYorkPriceCurrencyUom" : "USC/LB",
+    "fixationBy" : "SELLER'S CALL",
+    "fixationTerms" : "Prior to 1st Notice Day",
+    "invoiceCurrency" : "EUR",
+    "paymentTerms" : "IMMEDIATE",
+    "paymentTermsDescription" : "---Advance payment: 100% payment required before order processing or service commencement.",
+    "taxStructure" : "GST 18%",
+    "withHoldingTaxStructure" : "WHT 1%"
+  },
+  "productDetails" : [ {
+    "product" : "AC A",
+    "units" : "200",
+    "packing" : "50 Kg Jute Bags",
+    "qty" : "3434",
+    "uom" : "",
+    "noOfLots" : "1000",
+    "price" : "1220",
+    "targetType" : "Arrival",
+    "targetDateRange" : "today - today+1",
+    "tradeMonth" : "Sep-2027",
+    "positionMonth" : "Oct-2029",
+    "quality" : "quality test",
+    "certificationPremium" : "UTZ",
+    "sustainability" : {
+      "certification" : "4C",
+      "certificationPremium" : "1",
+      "regulation" : "EUDR1",
+      "regulationPremium" : "2",
+      "valueAddition" : "Carbon Compliance",
+      "valueAdditionPremium" : "3"
     }
+  }, {
+    "product" : "AP RAW",
+    "units" : "200",
+    "packing" : "50 Kg Jute Bags",
+    "qty" : "3434",
+    "uom" : "",
+    "noOfLots" : "1000",
+    "price" : "1220",
+    "targetType" : "Arrival",
+    "targetDateRange" : "today - today+1",
+    "tradeMonth" : "Sep-2027",
+    "positionMonth" : "Oct-2029",
+    "quality" : "quality test",
+    "certificationPremium" : "UTZ",
+    "sustainability" : {
+      "certification" : "4C",
+      "certificationPremium" : "1",
+      "regulation" : "EUDR1",
+      "regulationPremium" : "2",
+      "valueAddition" : "Carbon Compliance",
+      "valueAdditionPremium" : "3"
+    }
+  }, {
+    "product" : "AC RAW",
+    "units" : "200",
+    "packing" : "50 Kg Jute Bags",
+    "qty" : "3434",
+    "uom" : "",
+    "noOfLots" : "1000",
+    "price" : "1220",
+    "targetType" : "Arrival",
+    "targetDateRange" : "today - today+1",
+    "tradeMonth" : "Sep-2027",
+    "positionMonth" : "Oct-2029",
+    "quality" : "quality test",
+    "certificationPremium" : "UTZ",
+    "sustainability" : {
+      "certification" : "4C",
+      "certificationPremium" : "1",
+      "regulation" : "EUDR1",
+      "regulationPremium" : "2",
+      "valueAddition" : "Carbon Compliance",
+      "valueAdditionPremium" : "3"
+    }
+  } ],
+  "commissionTypeSwitch" : [ {
+    "commissionAgentBroker" : "BRACKENRIDGE TRADE AGENCY (BTA-CP-046) - BTA-CP-046 (BTA-CP-046)",
+    "refNo" : "12",
+    "flatAmount" : {
+      "value" : "12",
+      "currency" : "INR"
+    },
+    "percentage" : {
+      "value" : "15"
+    },
+    "value" : {
+      "value" : "12",
+      "valueUnit" : "INR/MT"
+    }
+  }, {
+    "commissionAgentBroker" : "COPPERFIELD TRADE REPRESENTATIVES (CTR-CP-035) - CTR-CP-035 (CTR-CP-035)",
+    "refNo" : "12",
+    "flatAmount" : {
+      "value" : "12",
+      "currency" : "INR"
+    },
+    "percentage" : {
+      "value" : "15"
+    },
+    "value" : {
+      "value" : "12",
+      "valueUnit" : "INR/MT"
+    }
+  }, {
+    "commissionAgentBroker" : "LIONSGATE PROCUREMENT AGENCY (LPA-CP-033) - LPA-CP-033 (LPA-CP-033)",
+    "refNo" : "12",
+    "flatAmount" : {
+      "value" : "12",
+      "currency" : "INR"
+    },
+    "percentage" : {
+      "value" : "15"
+    },
+    "value" : {
+      "value" : "12",
+      "valueUnit" : "INR/MT"
+    }
+  } ],
+  "deliveryTerms" : {
+    "incoTerms" : "DWH",
+    "weightTerms" : "Re Weights",
+    "place" : "Uganda",
+    "podDescription" : "Nhava Sheva Port, Maharashtra, India",
+    "arbitration" : "Hamburg",
+    "basisOfSale" : "SAS - Repeat",
+    "finalDestination" : "Busan",
+    "portOfLoading" : "Busan",
+    "portOfDischarge" : "Hamburg",
+    "termsAndConditions" : "The goods must meet the agreed quality.",
+    "polDescription" : "Port of Santos, Sao Paulo, Brazil",
+    "countryOfOrigin" : "China"
+  },
+  "validatedeliveryTerms" : {
+    "portOfDischarge" : "Busan",
+    "portOfLoading" : "Busan"
+  },
+  "documents" : {
+    "documentSet" : "CERTIFICATES REQUIRED FOR ECC",
+    "select" : [ "3/3 Original Bill of Lading and Copy of Non-Negotiable", "Certificate of Origin", "Fumigation Certificate", "Health Phytosanitary and Non-Radiation Certificates", "ICO Certificate of Origin", "Insurance Certificate", "Non-Radiation Certificate", "Phytosanitary Certificate", "Preferential Entry Certificate", "Weight and Quality Certificate" ],
+    "deselect" : [ "Fumigation Certificate" ]
+  },
+  "supplementaryTerms" : [ {
+    "supplementaryTerm1" : "Hello_World42! café naïve Ωmega Русский हिन्दी 日本語 العربية €100 — test@Example.com \uD83D\uDE80 [A-Z] {x: 3.14} ©2026 #MixedCase\\tspaces",
+    "supplementaryTerm2" : "@#$%^Hello_World42! café naïve Ωmega Русский हिन्दी 日本語 العربية €100 — test@Example.com \uD83D\uDE80 [A-Z] {x: 3.14} ©2026 #MixedCase\\tspaces",
+    "supplementaryTerm3" : "日本語Hello_World42! café naïve Ωmega Русский हिन्दी 日本語 العربية €100 — test@Example.com \uD83D\uDE80 [A-Z] {x: 3.14} ©2026 #MixedCase\\tspaces",
+    "supplementaryTerm4" : "007The buyer may inspect the goods at the agreed inspection point before acceptance.",
+    "supplementaryTerm5" : "_)*The seller shall notify the buyer promptly of any expected delay to shipment or delivery.",
+    "supplementaryTerm6" : "++Each party shall notify the other promptly of any event that may prevent or delay performance of this contract.",
+    "supplementaryTerm7" : "Any change to the quantity, specifications, or delivery schedule must be agreed in writing by both parties.",
+    "supplementaryTerm8" : "The buyer shall report any visible shortage or damage within five business days of delivery.",
+    "supplementaryTerm9" : "Each party shall keep confidential any non-public commercial information received from the other party.",
+    "supplementaryTerm10" : "This contract may be amended only in writing by authorized representatives of both parties."
+  } ],
+  "remarks" : {
+    "remarks" : "Delivery should meet the agreed quality specifications.",
+    "instructions" : "공급업체와 가격을 확정했으며, 관리자 승인을 기다리고 있습니다.",
+    "internalRemarks" : "Pack in 1 MT Big Bags and deliver to the designated warehouse."
+  },
+  "contract" : {
+    "createdMessage" : "CONTRACT CREATED SUCCESSFULLY.",
+    "pendingStatus" : "Pending",
+    "pendingMenuItems" : "Modify,Copy By Contract,Cancel",
+    "createdContractNumber" : "PO-2521"
+  },
+  "runtime" : {
+    "contractNumber" : ""
+  },
+  "modify" : {
+    "portOfLoading" : "Geneva",
+    "portOfDischarge" : "Houston"
   }
-]
+} ]

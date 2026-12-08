@@ -45,6 +45,16 @@ public class PlaywrightCommonWebElements {
                 """);
     }
 
+    public void highlightElementlightblue(Locator locator) {
+        locator.evaluate("""
+                element => {
+                    element.style.border = '3px solid lightblue';
+                    element.style.backgroundColor = '#d1ecff';
+                    element.style.boxShadow = '0 0 10px lightblue';
+                }
+                """);
+    }
+
     public void highlightElementgreen(Locator locator) {
         locator.evaluate("""
                 element => {
@@ -483,6 +493,7 @@ public class PlaywrightCommonWebElements {
                 .setState(WaitForSelectorState.VISIBLE).setTimeout(15_000));
         textArea.fill(value);
     }
+
     public void verifySectionStepOk(String stepNumber, String sectionName) {
         Locator sectionNav = page.locator("button.nav-item").filter(new Locator.FilterOptions().setHasText(sectionName));
         Locator stepOk = sectionNav.locator("i.step-ok");
@@ -512,7 +523,9 @@ public class PlaywrightCommonWebElements {
                 new Locator.GetByRoleOptions().setName(label).setExact(true)).click();
     }
 
-    /** Exact text, so "Certificate of Origin" never hits "ICO Certificate of Origin". */
+    /**
+     * Exact text, so "Certificate of Origin" never hits "ICO Certificate of Origin".
+     */
     private Locator documentPill(String name) {
         return documentsCard().locator("label.doc-pill").filter(new Locator.FilterOptions()
                 .setHas(page.getByText(name, new Page.GetByTextOptions().setExact(true))));
@@ -542,9 +555,10 @@ public class PlaywrightCommonWebElements {
     }
 
     public void verifyText(String value) {
-        Locator text = page.getByText(value, new Page.GetByTextOptions().setExact(false));
-        if (text.count() == 0) throw new AssertionError("Expected message or text was not displayed: " + value);
-        text.first().waitFor(new Locator.WaitForOptions().setTimeout(10_000));
+        String expected = value.trim();
+        Locator message = page.getByText(expected, new Page.GetByTextOptions().setExact(false)).first();
+        assertThat(message).isVisible();
+        highlightElementlightblue(message.first());
     }
 
     public void verifyDisabled(String fieldName) {
@@ -555,4 +569,105 @@ public class PlaywrightCommonWebElements {
         highlightElementshade(element);
     }
 
+    public String getLatestGridValue(String columnClass) {
+        Locator header = page.locator("th.col-" + columnClass).first();
+        assertThat(header).isVisible();
+
+        // newest first: sort descending (PrimeNG cycles none -> ascending -> descending)
+        for (int i = 0; i < 3; i++) {
+            String sort = header.getAttribute("aria-sort");
+            if ("descending".equals(sort)) break;
+            String before = sort == null ? "none" : sort;
+            header.click();
+            assertThat(header).not().hasAttribute("aria-sort", before);   // wait for the sort state to change
+        }
+        assertThat(header).hasAttribute("aria-sort", "descending");
+
+        Locator cell = page.locator("td.col-" + columnClass).first();
+        assertThat(cell).hasText(Pattern.compile("\\S+"));                // JS-safe: non-blank
+        return cell.innerText().trim();
+    }
+
+    public void verifyMenuItems(String number, String menuItems) {
+        if (number == null || number.isBlank())
+            throw new IllegalArgumentException("Contract number is null/blank");
+
+        Locator row = contractRow(number);
+        row.first().waitFor();                       // row is rendered
+        Locator buttons = row.getByRole(AriaRole.BUTTON);
+        buttons.last().waitFor();                    // actions are rendered
+        buttons.last().click();
+
+        for (String item : menuItems.split(","))
+            verifyText(item.trim());
+    }
+
+    public Locator contractRow(String number) {
+        return page.getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHasText(number)).first();
+    }
+
+    private Locator searchBox() {
+        return page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search Contract No."));
+    }
+
+    private Locator bodyRows() {
+        return page.locator("tbody tr");
+    }                 // never the header row
+
+    private Locator rowByNumber(String n) {
+        return bodyRows().filter(new Locator.FilterOptions().setHasText(n)).first();
+    }
+
+    private int columnIndex(String header) {
+        Locator ths = page.locator("thead th");
+        ths.first().waitFor();
+        for (int i = 0; i < ths.count(); i++)
+            if (ths.nth(i).innerText().trim().equals(header.trim())) return i;
+        throw new IllegalArgumentException("Column not found: " + header);
+    }
+
+    public void searchContract(String number) {
+        searchBox().fill(number);
+        searchBox().press("Enter");
+        rowByNumber(number).waitFor();
+    }
+
+    public void selectRowCheckbox(String number) {
+        Locator row = rowByNumber(number);
+        Locator box = row.locator("td").first().locator(".p-checkbox").first();   // PrimeNG visible box
+        box.click();
+        assertThat(row.locator("td").first().locator(".p-checkbox-checked, .p-highlight").first()).isVisible();
+    }
+
+
+    public void selectPurchaseOrder(String number) {
+        Locator row = contractRow(number);          // must be scoped to "tbody tr", not the header row
+        row.waitFor();
+
+        Locator box = page.locator("div.p-checkbox.p-component").locator("div").nth(1); // the visible PrimeNG box
+        box.waitFor();
+
+        if (box.locator("..").locator("input[type='checkbox']").isDisabled())
+            throw new IllegalStateException("Checkbox is disabled for " + number + " (Approved rows are locked)");
+        box.click();
+    }
+
+    public void openRowMenuOfFirstRecord(String field) {
+        Locator firstRow = page.locator("tbody tr").first();
+        firstRow.waitFor();
+        Locator cell = firstRow.locator("td").nth(columnIndex(field));   // Contract No. column
+        cell.getByRole(AriaRole.BUTTON).first().click();                 // chevron + SO-/PO- number
+        page.getByRole(AriaRole.MENU).waitFor();                         // proves the menu is open
+    }
+
+    public void verifyMenuItems(String menuItems) {
+        Locator menu = page.getByRole(AriaRole.MENU);
+        for (String item : menuItems.split(",")) {
+            Locator option = menu.getByRole(AriaRole.MENUITEM,
+                    new Locator.GetByRoleOptions().setName(item.trim()));
+            assertThat(option).isVisible();
+            highlightElementlightblue(option);
+        }
+        page.keyboard().press("Escape");
+    }
 }
