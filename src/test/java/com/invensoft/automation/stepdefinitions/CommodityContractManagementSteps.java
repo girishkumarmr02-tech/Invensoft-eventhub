@@ -206,40 +206,45 @@ public class CommodityContractManagementSteps {
     @And("Click on {string} and {string} button")
     public void clickOnAndButton(String buttonName, String yesButtonName) {
         Page page = PlaywrightManager.page();
+        Pattern btnName = Pattern.compile("^\\s*" + Pattern.quote(buttonName) + "\\s*$", Pattern.CASE_INSENSITIVE);
 
-        Locator confirm = page.locator("p-confirmdialog .p-dialog")
-                .filter(new Locator.FilterOptions().setVisible(true)).last();
+        Locator confirm = page.locator("p-confirmdialog .p-dialog:visible").last();
 
-        // Click the first button only if a confirm isn't already open
         if (!confirm.isVisible()) {
-            Locator scope = buttonName.equalsIgnoreCase("Close")
-                    ? page.locator(".p-dialog:visible")
-                    : page.locator("body");
-            Locator button = scope.getByRole(AriaRole.BUTTON,
-                            new Locator.GetByRoleOptions().setName(
-                                    Pattern.compile("^\\s*" + Pattern.quote(buttonName) + "\\s*$", Pattern.CASE_INSENSITIVE)))
-                    .filter(new Locator.FilterOptions().setVisible(true)).last();
+            // dialog-scoped first, then page-level (restores your original fallback)
+            Locator button = page.locator(".p-dialog:visible")
+                    .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(btnName))
+                    .or(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(btnName)))
+                    .filter(new Locator.FilterOptions().setVisible(true))
+                    .last();
+            try {
+                button.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
+            } catch (TimeoutError e) {
+                dumpState(page, "no-" + buttonName);
+                throw new IllegalStateException("'" + buttonName + "' button not found. " + stateSummary(page));
+            }
             button.click(new Locator.ClickOptions().setTimeout(15000));
         }
 
         confirm.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
 
         Locator yes = confirm.locator("button.p-confirm-dialog-accept")
-                .or(confirm.getByRole(AriaRole.BUTTON,
-                        new Locator.GetByRoleOptions().setName(
-                                Pattern.compile(Pattern.quote(yesButtonName), Pattern.CASE_INSENSITIVE))))
+                .or(confirm.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions()
+                        .setName(Pattern.compile(Pattern.quote(yesButtonName), Pattern.CASE_INSENSITIVE))))
                 .first();
-
-        try {
-            yes.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(10000));
-        } catch (TimeoutError e) {
-            page.screenshot(new Page.ScreenshotOptions().setPath(Paths.get("target/confirm-failure.png")).setFullPage(true));
-            throw new IllegalStateException("Confirm opened but no '" + yesButtonName + "' button. Confirm text: "
-                    + confirm.innerText() + " | Buttons: " + confirm.locator("button").allInnerTexts());
-        }
-
-        yes.click();
+        yes.click(new Locator.ClickOptions().setTimeout(15000));
         confirm.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN).setTimeout(15000));
+    }
+
+    private String stateSummary(Page page) {
+        return "Dialogs=" + page.locator(".p-dialog:visible").allInnerTexts()
+                + " | Toasts=" + page.locator(".p-toast-message:visible").allInnerTexts()
+                + " | Buttons=" + page.getByRole(AriaRole.BUTTON).filter(new Locator.FilterOptions().setVisible(true)).allInnerTexts()
+                + " | URL=" + page.url();
+    }
+
+    private void dumpState(Page page, String tag) {
+        page.screenshot(new Page.ScreenshotOptions().setPath(Paths.get("target/" + tag + ".png")).setFullPage(true));
     }
 
     @When("user selects {string} from the {string} small dropdown in the {string} section")
