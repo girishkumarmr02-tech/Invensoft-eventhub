@@ -26,7 +26,7 @@ Feature: Commodity contract management
     And verifies that the "Delivery Terms" section is displayed
     And verifies that the "Remarks and Instructions" section is displayed
 
-    #### ── Mandatory Field Validation ──────────────────────────────────ci
+    #### ── Mandatory Field Validation ──────────────────────────────────cicd
 
     Then verify that "Amend No." field is "disabled" by default in the "Basic Details" section
     Then verify that "Amend Date" field is "disabled" by default in the "Basic Details" section
