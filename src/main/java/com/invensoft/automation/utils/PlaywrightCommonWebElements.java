@@ -9,6 +9,7 @@ import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.WaitForSelectorState;
 
 
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -498,7 +499,17 @@ public class PlaywrightCommonWebElements {
         try {
             stepOk.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15_000));
         } catch (PlaywrightException e) {
-            stepOk.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED).setTimeout(5_000));
+            try {
+                stepOk.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED).setTimeout(5_000));
+            } catch (PlaywrightException e2) {
+                page.screenshot(new Page.ScreenshotOptions()
+                        .setPath(Paths.get("target/step-ok-" + sectionName.replaceAll("\\W+", "_") + ".png"))
+                        .setFullPage(true));
+                throw new IllegalStateException("Step " + stepNumber + " '" + sectionName + "' never turned OK."
+                        + " Nav HTML: " + (sectionNav.count() > 0 ? sectionNav.first().innerHTML() : "nav item not found")
+                        + " | Invalid fields: " + page.locator(".ng-invalid.ng-touched:visible, .p-invalid:visible").count()
+                        + " | Errors/toasts: " + page.locator(".p-error:visible, .p-toast-message:visible").allInnerTexts(), e2);
+            }
         }
         highlightElementgreen(stepOk);
     }
